@@ -1,9 +1,8 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Coins, Info, X } from "lucide-react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Info, X } from "lucide-react-native";
 import { Button } from "../../Button";
 import {
-  background,
   border,
   borderRadius,
   borderWidth,
@@ -15,6 +14,8 @@ import {
   typography,
   white,
 } from "../../../config/theme";
+
+const BANNER_ARTWORK = require("../../../../assets/utxo-combine-banner.png");
 
 export interface CombineCoinsBannerProps {
   /** Headline, e.g. "Lower your send fees". */
@@ -32,11 +33,7 @@ export interface CombineCoinsBannerProps {
    * renders when this is passed; leave it out for the finish state.
    */
   onInfoPress?: () => void;
-  /**
-   * The 40px graphic on the left. ⚠️ Figma draws a gradient tile with coins
-   * (Figma-only artwork, not an asset in this repo), so callers may pass their
-   * own; the default is a neutral Lucide placeholder.
-   */
+  /** The 40px graphic on the left. Optional override; the default is the coins icon. */
   illustration?: React.ReactNode;
   /** Finish state: icon-only ✕ (label "Close") instead of the Combine button. */
   isFinished?: boolean;
@@ -64,7 +61,15 @@ export const CombineCoinsBanner: React.FC<CombineCoinsBannerProps> = ({
 }) => (
   <View style={styles.container}>
     <View style={styles.graphic}>
-      {illustration ?? <Coins size={20} color={typography.t500} />}
+      {illustration ?? (
+        <Image
+          source={BANNER_ARTWORK}
+          style={styles.image}
+          resizeMode="contain"
+          accessible={false}
+          accessibilityIgnoresInvertColors
+        />
+      )}
     </View>
 
     <View style={styles.copy}>
@@ -133,10 +138,13 @@ const styles = StyleSheet.create({
     width: spacing.s10,
     height: spacing.s10,
     borderRadius: 10, // ⚠️ Figma 10; no borderRadius token between lg(8) and xl(12)
-    backgroundColor: background.bg100,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+  },
+  image: {
+    width: spacing.s10,
+    height: spacing.s10,
   },
   copy: {
     flex: 1,

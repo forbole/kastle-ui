@@ -1,21 +1,20 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Coins, Info } from "lucide-react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Info } from "lucide-react-native";
 import { BottomActionBar } from "../../BottomActionBar/BottomActionBar";
 import {
-  background,
-  borderRadius,
   primary,
   spacing,
   textStyles,
   typography,
 } from "../../../config/theme";
 
+const INTRO_ARTWORK = require("../../../../assets/utxo-mode-intro.png");
+
 export interface UtxoModeIntroScreenProps {
   /**
-   * Hero graphic (Figma 353×145 gradient tile with coins). ⚠️ Figma-only
-   * artwork, not an asset in this repo: callers pass their own, the default is
-   * a neutral Lucide placeholder.
+   * Hero graphic, full width (the default PNG is 1059×629, shown 353 wide).
+   * Optional override; the default is the coin illustration.
    */
   illustration?: React.ReactNode;
   /** Headline. Figma: "UTXO mode is on". */
@@ -56,7 +55,15 @@ export const UtxoModeIntroScreen: React.FC<UtxoModeIntroScreenProps> = ({
   <View style={styles.screen}>
     <View style={styles.content}>
       <View style={styles.graphic}>
-        {illustration ?? <Coins size={spacing.s10} color={typography.t500} />}
+        {illustration ?? (
+          <Image
+            source={INTRO_ARTWORK}
+            style={styles.image}
+            resizeMode="contain"
+            accessible={false}
+            accessibilityIgnoresInvertColors
+          />
+        )}
       </View>
 
       <View style={styles.textGroup}>
@@ -107,15 +114,18 @@ const styles = StyleSheet.create({
   },
   graphic: {
     alignSelf: "stretch",
-    height: 145,
-    borderRadius: borderRadius["2xl"],
-    backgroundColor: background.bg100,
+    // The PNG carries its own background and glow, so no tile behind it.
+    aspectRatio: 1059 / 629,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
     // Figma graphic → title = 36: gap 12 + 12 spacer + gap 12. Gap gives 12,
     // so 24 here.
     marginBottom: spacing.s6,
+  },
+  image: {
+    width: "100%",
+    height: "100%",
   },
   textGroup: {
     alignItems: "center",
