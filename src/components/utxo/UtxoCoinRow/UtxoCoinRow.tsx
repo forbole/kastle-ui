@@ -46,8 +46,6 @@ export interface UtxoCoinRowProps {
   isSelected?: boolean;
   /** Selectable variant: dims the checkbox and blocks toggling (coin is not Available). */
   isDisabled?: boolean;
-  /** Plain variant: makes the row tappable. Omit for a static row. */
-  onPress?: () => void;
   /** Selectable variant: called when the row or checkbox is tapped (not when disabled). */
   onToggle?: () => void;
 }
@@ -59,7 +57,7 @@ const STATUS_CONFIG: Record<
   available: { label: "Available", color: success.s800, bg: success.background },
   pending: { label: "Pending", color: info.i800, bg: info.background },
   maturing: { label: "Maturing", color: warning.w800, bg: warning.background },
-  // Figma: "In use = Muted". Text colour is not given in the node output.
+  // Figma: "In use = Muted"; text is background800 (#7B9AAA).
   "in-use": { label: "In use", color: background.bg800, bg: background.muted },
 };
 
@@ -93,7 +91,6 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
   tokenImage,
   isSelected = false,
   isDisabled = false,
-  onPress,
   onToggle,
 }) => {
   const isSelectable = variant === "selectable";
@@ -146,14 +143,7 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
     );
   }
 
-  if (onPress) {
-    return (
-      <TouchableOpacity style={styles.row} onPress={() => onPress()} activeOpacity={0.7}>
-        {content}
-      </TouchableOpacity>
-    );
-  }
-
+  // Plain rows are static: the design has no details page behind a tap.
   return <View style={styles.row}>{content}</View>;
 };
 

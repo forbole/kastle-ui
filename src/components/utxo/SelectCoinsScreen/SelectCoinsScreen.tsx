@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { ChevronDown, ChevronUp } from "lucide-react-native";
 import {
   background,
   border,
@@ -44,7 +43,6 @@ export interface SelectCoinsGroup {
   label: string;
   /** e.g. "321,154.20 KAS" */
   totalLabel: string;
-  isExpanded: boolean;
   isSelected: boolean;
   /** Nothing selectable in this group (e.g. 0.00 KAS). */
   isDisabled?: boolean;
@@ -73,7 +71,6 @@ export interface SelectCoinsScreenProps {
   onOpenSort?: () => void;
   onToggleAll?: () => void;
   onToggleGroup?: (groupId: string) => void;
-  onToggleGroupExpanded?: (groupId: string) => void;
   onToggleCoin?: (coinId: string) => void;
   onReview?: () => void;
 }
@@ -91,7 +88,6 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   onOpenSort,
   onToggleAll,
   onToggleGroup,
-  onToggleGroupExpanded,
   onToggleCoin,
   onReview,
 }) => {
@@ -147,27 +143,13 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
         {groups.map((group) => (
           <View key={group.id} style={styles.card}>
             <View style={[styles.cardHeader, styles.cardHeaderDivider]}>
-              <TouchableOpacity
-                style={styles.groupToggle}
-                onPress={() => onToggleGroupExpanded?.(group.id)}
-                activeOpacity={0.7}
-                hitSlop={ROW_HIT_SLOP}
-                accessibilityRole="button"
-                accessibilityLabel={`${group.isExpanded ? "Collapse" : "Expand"} ${group.label}`}
+              <Text
+                allowFontScaling={false}
+                numberOfLines={1}
+                style={[textStyles.bodyNormalSM, styles.headerLabel, styles.groupLabel]}
               >
-                {group.isExpanded ? (
-                  <ChevronUp size={16} color={typography.t600} />
-                ) : (
-                  <ChevronDown size={16} color={typography.t600} />
-                )}
-                <Text
-                  allowFontScaling={false}
-                  numberOfLines={1}
-                  style={[textStyles.bodyNormalSM, styles.headerLabel, styles.groupLabel]}
-                >
-                  {group.label}
-                </Text>
-              </TouchableOpacity>
+                {group.label}
+              </Text>
               <View style={styles.groupTotalRow}>
                 <Text allowFontScaling={false} style={[styles.groupTotal, styles.headerLabel]}>
                   {group.totalLabel}
@@ -185,21 +167,19 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
                 </TouchableOpacity>
               </View>
             </View>
-            {group.isExpanded
-              ? group.coins.map((coin) => (
-                  <UtxoCoinRow
-                    key={coin.id}
-                    variant="selectable"
-                    tokenImage={tokenImage}
-                    amount={coin.amount}
-                    date={coin.date}
-                    status={coin.status}
-                    isSelected={coin.isSelected}
-                    isDisabled={coin.isDisabled}
-                    onToggle={() => onToggleCoin?.(coin.id)}
-                  />
-                ))
-              : null}
+            {group.coins.map((coin) => (
+              <UtxoCoinRow
+                key={coin.id}
+                variant="selectable"
+                tokenImage={tokenImage}
+                amount={coin.amount}
+                date={coin.date}
+                status={coin.status}
+                isSelected={coin.isSelected}
+                isDisabled={coin.isDisabled}
+                onToggle={() => onToggleCoin?.(coin.id)}
+              />
+            ))}
           </View>
         ))}
       </ScrollView>
@@ -227,9 +207,8 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   );
 };
 
-// Expand the 20px checkbox / 21px label line to a 44pt touch target (spacing.s11).
+// Expands the 20px checkbox to a 44pt touch target (spacing.s11).
 const CHECKBOX_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
-const ROW_HIT_SLOP = { top: 12, bottom: 12, left: 0, right: 0 };
 
 const styles = StyleSheet.create({
   screen: {
@@ -263,6 +242,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: spacing.s2,
+    minHeight: spacing.s11,
     paddingHorizontal: spacing.s3,
     paddingVertical: spacing.s2_5,
   },
@@ -272,11 +253,6 @@ const styles = StyleSheet.create({
   },
   headerLabel: {
     color: typography.t600,
-  },
-  groupToggle: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
   },
   groupLabel: {
     flex: 1,
