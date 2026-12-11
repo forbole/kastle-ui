@@ -39,8 +39,9 @@ export interface UtxoTabCoin {
  * - `banner` passed: the banner sits on top and the coins are one flat card
  *   with dividers (no overview card, no token logo).
  * - no `banner` (nothing to combine, or no coins): an overview card with the
- *   count and the ⓘ, then one card per coin with the token logo.
- * With no coins the empty state shows under the overview card.
+ *   count and the ⓘ, then one card per coin (logo only if the parent passes `tokenImage`).
+ * With no coins the empty state shows under the overview card; with `banner`
+ * passed and `coins=[]` that overview / empty layout shows and the banner is dropped.
  */
 export interface UtxoTabListProps {
   coins: UtxoTabCoin[];
@@ -48,7 +49,7 @@ export interface UtxoTabListProps {
   countLabel: string;
   /** Slot for the combine banner (kastle-mobile / CombineCoinsBanner). */
   banner?: React.ReactNode;
-  /** Token logo for the per-coin cards (no-banner layout). */
+  /** Token logo for the per-coin cards (no-banner layout). Cards show no logo unless this is passed. */
   tokenImage?: ImageSourcePropType;
   /** Called when the ⓘ in the overview card is tapped (parent opens the "how coins work" sheet). */
   onInfoPress?: () => void;

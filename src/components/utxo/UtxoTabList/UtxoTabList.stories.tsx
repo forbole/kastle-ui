@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { StyleSheet, Text, View } from "react-native";
-import { UtxoTabList } from "./UtxoTabList";
+import { UtxoTabList, UtxoTabListProps } from "./UtxoTabList";
 import {
   background,
   border,
@@ -14,16 +14,29 @@ import {
 
 const kaspaLogo = require("../../../../assets/kaspa-logo.png");
 
+const WithInfoFeedback: React.FC<UtxoTabListProps> = (props) => {
+  const [pressCount, setPressCount] = useState(0);
+  return (
+    <View>
+      <UtxoTabList {...props} onInfoPress={() => setPressCount((n) => n + 1)} />
+      {pressCount > 0 ? (
+        <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.feedback]}>
+          Info pressed ({pressCount})
+        </Text>
+      ) : null}
+    </View>
+  );
+};
+
 const meta: Meta<typeof UtxoTabList> = {
-  title: "UTXO/Components/UtxoTabList",
+  title: "Home/Components/UtxoTabList",
   component: UtxoTabList,
   parameters: {
     backgrounds: { default: "kastle" },
     viewport: { defaultViewport: "iphone14" },
   },
-  args: {
-    onInfoPress: () => {},
-  },
+  // Shows the ⓘ tap in the story (HowCoinsWorkSheet lives on another branch).
+  render: (args) => <WithInfoFeedback {...args} />,
   decorators: [
     (Story) => (
       <View style={styles.decorator}>
@@ -90,6 +103,11 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius["2xl"],
   },
   bannerText: {
+    color: typography.t600,
+  },
+  feedback: {
+    marginTop: spacing.s3,
+    textAlign: "center",
     color: typography.t600,
   },
 });
