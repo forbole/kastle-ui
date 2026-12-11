@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { StyleSheet, Text, View } from "react-native";
-import { UtxoTabList, UtxoTabListProps } from "./UtxoTabList";
+import { UtxoTabList } from "./UtxoTabList";
 import {
   background,
   border,
@@ -12,22 +12,6 @@ import {
   typography,
 } from "../../../config/theme";
 
-const kaspaLogo = require("../../../../assets/kaspa-logo.png");
-
-const WithInfoFeedback: React.FC<UtxoTabListProps> = (props) => {
-  const [pressCount, setPressCount] = useState(0);
-  return (
-    <View>
-      <UtxoTabList {...props} onInfoPress={() => setPressCount((n) => n + 1)} />
-      {pressCount > 0 ? (
-        <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.feedback]}>
-          Info pressed ({pressCount})
-        </Text>
-      ) : null}
-    </View>
-  );
-};
-
 const meta: Meta<typeof UtxoTabList> = {
   title: "Home/Components/UtxoTabList",
   component: UtxoTabList,
@@ -35,8 +19,6 @@ const meta: Meta<typeof UtxoTabList> = {
     backgrounds: { default: "kastle" },
     viewport: { defaultViewport: "iphone14" },
   },
-  // Shows the ⓘ tap in the story (HowCoinsWorkSheet lives on another branch).
-  render: (args) => <WithInfoFeedback {...args} />,
   decorators: [
     (Story) => (
       <View style={styles.decorator}>
@@ -58,10 +40,9 @@ const BannerPlaceholder: React.FC = () => (
   </View>
 );
 
-/** Home UTXO tab with the combine banner: flat list card with dividers, no overview card. */
+/** 2+ UTXOs: combine banner on top, coins in one flat card with dividers. */
 export const Default: Story = {
   args: {
-    countLabel: "5 UTXOs",
     banner: <BannerPlaceholder />,
     coins: [
       { id: "1", amount: "12.90 KAS", fiat: "≈ $2.58", date: "Dec 2", status: "pending" },
@@ -73,11 +54,9 @@ export const Default: Story = {
   },
 };
 
-/** Nothing to combine: overview card, then the single coin as its own card. */
+/** One UTXO: nothing to combine, so no banner. Same card. */
 export const SingleCoin: Story = {
   args: {
-    countLabel: "1 UTXO",
-    tokenImage: kaspaLogo,
     coins: [{ id: "1", amount: "12.90 KAS", fiat: "≈ $2.58", date: "Dec 2", status: "pending" }],
   },
 };
@@ -85,7 +64,6 @@ export const SingleCoin: Story = {
 /** No coins yet. */
 export const Empty: Story = {
   args: {
-    countLabel: "0 UTXOs",
     coins: [],
   },
 };
@@ -103,11 +81,6 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius["2xl"],
   },
   bannerText: {
-    color: typography.t600,
-  },
-  feedback: {
-    marginTop: spacing.s3,
-    textAlign: "center",
     color: typography.t600,
   },
 });
