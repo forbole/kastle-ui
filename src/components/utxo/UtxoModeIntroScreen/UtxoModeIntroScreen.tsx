@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   content: {
-    // Figma: 110 from the top, 50 of it status bar. No spacing token for 60, s16 = 64.
-    paddingTop: spacing.s16,
+    // Figma: 110 from the top, 50 of it status bar, so 60 = s12 (48) + s3 (12).
+    paddingTop: spacing.s12 + spacing.s3,
     paddingHorizontal: spacing.s5,
     alignItems: "center",
     gap: spacing.s3,
@@ -113,8 +113,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
-    // Figma 12px spacer under the graphic
-    marginBottom: spacing.s3,
+    // Figma graphic → title = 36: gap 12 + 12 spacer + gap 12. Gap gives 12,
+    // so 24 here.
+    marginBottom: spacing.s6,
   },
   textGroup: {
     alignItems: "center",
