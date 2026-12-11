@@ -42,7 +42,7 @@ export interface UtxoCoinRowProps {
   status?: UtxoCoinStatus;
   /**
    * Token logo. Always shown in the selectable variant; in the plain variant
-   * only when passed (the single-coin Home tab card has it, the flat list rows don't).
+   * only when passed.
    */
   tokenImage?: ImageSourcePropType;
   /** Selectable variant: checkbox state. The parent owns it. */
@@ -57,7 +57,11 @@ const STATUS_CONFIG: Record<
   UtxoCoinStatus,
   { label: string; color: string; bg: string }
 > = {
-  available: { label: "Available", color: success.s800, bg: success.background },
+  available: {
+    label: "Available",
+    color: success.s800,
+    bg: success.background,
+  },
   pending: { label: "Pending", color: info.i800, bg: info.background },
   maturing: { label: "Maturing", color: warning.w800, bg: warning.background },
   // Figma: "In use = Muted"; text is background800 (#7B9AAA).
@@ -81,7 +85,9 @@ export const UtxoCheckbox: React.FC<UtxoCheckboxProps> = ({
       isDisabled && styles.checkboxDisabled,
     ]}
   >
-    {isChecked ? <Check size={16} color={white["100%"]} strokeWidth={3} /> : null}
+    {isChecked ? (
+      <Check size={16} color={white["100%"]} strokeWidth={3} />
+    ) : null}
   </View>
 );
 
@@ -113,7 +119,10 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
           {amount}
         </Text>
         <View style={styles.detailRow}>
-          <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.detail]}>
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodyNormalSM, styles.detail]}
+          >
             {!isSelectable && fiat ? `${fiat} · ${date}` : date}
           </Text>
           {badge ? (
@@ -128,7 +137,9 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
           ) : null}
         </View>
       </View>
-      {isSelectable ? <UtxoCheckbox isChecked={isSelected} isDisabled={isDisabled} /> : null}
+      {isSelectable ? (
+        <UtxoCheckbox isChecked={isSelected} isDisabled={isDisabled} />
+      ) : null}
     </>
   );
 

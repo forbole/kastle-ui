@@ -56,7 +56,10 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
       </View>
 
       <View style={styles.titleRow}>
-        <Text allowFontScaling={false} style={[textStyles.bodySemiboldLG, styles.title]}>
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodySemiboldLG, styles.title]}
+        >
           Sort
         </Text>
         <TouchableOpacity
@@ -73,7 +76,10 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
       <View style={styles.divider} />
 
       <View style={styles.sortBy}>
-        <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.sortByLabel]}>
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodyNormalSM, styles.sortByLabel]}
+        >
           Sort by
         </Text>
         <View style={styles.chips}>
@@ -92,7 +98,10 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
               >
                 <Text
                   allowFontScaling={false}
-                  style={[styles.chipLabel, isSelected && styles.chipLabelSelected]}
+                  style={[
+                    styles.chipLabel,
+                    isSelected && styles.chipLabelSelected,
+                  ]}
                 >
                   {option.label}
                 </Text>

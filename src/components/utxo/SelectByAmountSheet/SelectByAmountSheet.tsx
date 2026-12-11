@@ -62,8 +62,10 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   useEffect(() => {
     if (!isOpen) return;
-    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
     const showSub = Keyboard.addListener(showEvent, (e) =>
       setKeyboardHeight(e.endCoordinates.height),
     );
@@ -81,7 +83,9 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
       <View
         style={[
           styles.container,
-          Platform.OS === "ios" && { paddingBottom: spacing.s8 + keyboardHeight },
+          Platform.OS === "ios" && {
+            paddingBottom: spacing.s8 + keyboardHeight,
+          },
         ]}
       >
         <View style={styles.handlebarWrapper}>
@@ -89,7 +93,10 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
         </View>
 
         <View style={styles.titleRow}>
-          <Text allowFontScaling={false} style={[textStyles.bodySemiboldLG, styles.title]}>
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodySemiboldLG, styles.title]}
+          >
             Select by amount
           </Text>
           <TouchableOpacity
@@ -103,7 +110,10 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           </TouchableOpacity>
         </View>
 
-        <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.description]}>
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodyNormalSM, styles.description]}
+        >
           Selects every available UTXO smaller than this amount.
         </Text>
 
@@ -119,13 +129,19 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
           />
-          <Text allowFontScaling={false} style={[textStyles.bodyNormalMD, styles.unit]}>
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodyNormalMD, styles.unit]}
+          >
             {unitLabel}
           </Text>
         </View>
 
         {previewLabel ? (
-          <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.preview]}>
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodyNormalSM, styles.preview]}
+          >
             {previewLabel}
           </Text>
         ) : null}
@@ -138,7 +154,6 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           disabled={isConfirmDisabled}
           onPress={() => onConfirm?.()}
         />
-
       </View>
     </ActionSheet>
   );

@@ -2,7 +2,14 @@ import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { UtxoSortSheet } from "./UtxoSortSheet";
-import { background, borderRadius, primary, spacing, textStyles, typography } from "../../../config/theme";
+import {
+  background,
+  borderRadius,
+  primary,
+  spacing,
+  textStyles,
+  typography,
+} from "../../../config/theme";
 
 const Demo: React.FC<{ initialSelected: string }> = ({ initialSelected }) => {
   const [open, setOpen] = useState(true);
@@ -10,8 +17,15 @@ const Demo: React.FC<{ initialSelected: string }> = ({ initialSelected }) => {
 
   return (
     <View style={styles.demo}>
-      <TouchableOpacity style={styles.trigger} onPress={() => setOpen(true)} activeOpacity={0.7}>
-        <Text allowFontScaling={false} style={[textStyles.bodySemiboldMD, styles.triggerText]}>
+      <TouchableOpacity
+        style={styles.trigger}
+        onPress={() => setOpen(true)}
+        activeOpacity={0.7}
+      >
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodySemiboldMD, styles.triggerText]}
+        >
           Open Sort
         </Text>
       </TouchableOpacity>

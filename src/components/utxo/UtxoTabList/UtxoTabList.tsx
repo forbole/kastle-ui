@@ -46,10 +46,16 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({ coins, banner }) => {
   if (coins.length === 0) {
     return (
       <View style={styles.empty}>
-        <Text allowFontScaling={false} style={[textStyles.bodySemiboldMD, styles.emptyTitle]}>
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodySemiboldMD, styles.emptyTitle]}
+        >
           {EMPTY_TITLE}
         </Text>
-        <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.emptyDescription]}>
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodyNormalSM, styles.emptyDescription]}
+        >
           {EMPTY_DESCRIPTION}
         </Text>
       </View>

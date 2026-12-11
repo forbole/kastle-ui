@@ -2,7 +2,14 @@ import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { View, StyleSheet } from "react-native";
 import { UtxoCoinRow } from "./UtxoCoinRow";
-import { background, border, borderRadius, borderWidth, spacing, white } from "../../../config/theme";
+import {
+  background,
+  border,
+  borderRadius,
+  borderWidth,
+  spacing,
+  white,
+} from "../../../config/theme";
 
 const kaspaLogo = require("../../../../assets/kaspa-logo.png");
 
@@ -42,10 +49,30 @@ export const Default: Story = {
 export const Statuses: Story = {
   render: () => (
     <View>
-      <UtxoCoinRow amount="1.32 KAS" fiat="≈ $0.26" date="Dec 2" status="available" />
-      <UtxoCoinRow amount="12.90 KAS" fiat="≈ $2.58" date="Dec 2" status="pending" />
-      <UtxoCoinRow amount="1,250,000.00 KAS" fiat="≈ $250,000.00" date="Dec 1" status="maturing" />
-      <UtxoCoinRow amount="0.82 KAS" fiat="≈ $0.16" date="Nov 30" status="in-use" />
+      <UtxoCoinRow
+        amount="1.32 KAS"
+        fiat="≈ $0.26"
+        date="Dec 2"
+        status="available"
+      />
+      <UtxoCoinRow
+        amount="12.90 KAS"
+        fiat="≈ $2.58"
+        date="Dec 2"
+        status="pending"
+      />
+      <UtxoCoinRow
+        amount="1,250,000.00 KAS"
+        fiat="≈ $250,000.00"
+        date="Dec 1"
+        status="maturing"
+      />
+      <UtxoCoinRow
+        amount="0.82 KAS"
+        fiat="≈ $0.16"
+        date="Nov 30"
+        status="in-use"
+      />
     </View>
   ),
 };
