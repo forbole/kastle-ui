@@ -50,7 +50,7 @@ export interface CombineReviewSheetProps {
   subtitle: string;
   /** Token logo in the header (Kaspa). */
   tokenImage?: ImageSourcePropType;
-  /** Destination card heading, e.g. "To this wallet". */
+  /** Destination card heading, e.g. "To your wallet". */
   destinationLabel: string;
   /** Network badge on the destination card, e.g. "Kaspa". */
   networkBadge?: string;
