@@ -79,7 +79,7 @@ const meta: Meta<typeof CombineReviewSheet> = {
     onClose: () => {},
     onConfirm: () => {},
     tokenImage: kaspaLogo,
-    destinationLabel: "To this wallet",
+    destinationLabel: "To your wallet",
     networkBadge: "Kaspa",
     destinationAddress: DESTINATION,
     rawDetails: RAW_DETAILS,
