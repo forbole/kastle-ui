@@ -1,10 +1,19 @@
-import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import {
+  Keyboard,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { X } from "lucide-react-native";
 import {
   background,
   border,
   borderRadius,
+  borderWidth,
   fontFamilies,
   fontSize,
   fontWeight,
@@ -45,9 +54,36 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
 }) => {
   const [focused, setFocused] = useState(false);
 
+  // ActionSheet renders in a Modal, where KeyboardAvoidingView measures the
+  // wrong frame on iOS. Track the keyboard height via Keyboard events and pad
+  // the sheet directly (same pattern as AddCustomNodeSheet). Android's Modal
+  // already resizes for the keyboard, so only iOS needs the padding. Gated on
+  // isOpen because the Modal keeps children mounted while closed.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    if (!isOpen) return;
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showSub = Keyboard.addListener(showEvent, (e) =>
+      setKeyboardHeight(e.endCoordinates.height),
+    );
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardHeight(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+      // Closing the sheet clears any stale height for the next open.
+      setKeyboardHeight(0);
+    };
+  }, [isOpen]);
+
   return (
     <ActionSheet isOpen={isOpen} onClose={onClose} heightRatio={0.6}>
-      <View style={styles.container}>
+      <View
+        style={[
+          styles.container,
+          Platform.OS === "ios" && { paddingBottom: spacing.s8 + keyboardHeight },
+        ]}
+      >
         <View style={styles.handlebarWrapper}>
           <View style={styles.handlebar} />
         </View>
@@ -56,7 +92,13 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           <Text allowFontScaling={false} style={[textStyles.bodySemiboldLG, styles.title]}>
             Select by amount
           </Text>
-          <TouchableOpacity onPress={() => onClose()} activeOpacity={0.7} hitSlop={HIT_SLOP}>
+          <TouchableOpacity
+            onPress={() => onClose()}
+            activeOpacity={0.7}
+            hitSlop={HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+          >
             <X size={18} color={typography.t900} />
           </TouchableOpacity>
         </View>
@@ -97,14 +139,13 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           onPress={() => onConfirm?.()}
         />
 
-        {/* Room for the iOS home indicator (device chrome lives in the app shell) */}
-        <View style={styles.bottomSpace} />
       </View>
     </ActionSheet>
   );
 };
 
-const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
+// 18px icon + 13px each side = 44pt touch target (spacing.s11).
+const HIT_SLOP = { top: 13, bottom: 13, left: 13, right: 13 };
 
 const styles = StyleSheet.create({
   container: {
@@ -112,12 +153,14 @@ const styles = StyleSheet.create({
     backgroundColor: background.bg100,
     borderTopLeftRadius: borderRadius["3xl"],
     borderTopRightRadius: borderRadius["3xl"],
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
+    borderTopWidth: borderWidth.bw1,
+    borderLeftWidth: borderWidth.bw1,
+    borderRightWidth: borderWidth.bw1,
     borderColor: border.b300,
     paddingHorizontal: spacing.s5,
     paddingTop: spacing.s2,
+    // Room for the iOS home indicator (device chrome lives in the app shell)
+    paddingBottom: spacing.s8,
     gap: spacing.s4,
   },
   handlebarWrapper: {
@@ -149,7 +192,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s3_5,
     borderRadius: borderRadius.xl,
-    borderWidth: 1,
+    borderWidth: borderWidth.bw1,
     borderColor: border.b300,
   },
   fieldFocused: {
@@ -168,8 +211,5 @@ const styles = StyleSheet.create({
   },
   preview: {
     color: typography.t600,
-  },
-  bottomSpace: {
-    height: spacing.s8,
   },
 });

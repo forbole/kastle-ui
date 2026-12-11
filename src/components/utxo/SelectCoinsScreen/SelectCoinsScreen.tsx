@@ -7,13 +7,13 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { ChevronDown, ChevronLeft, ChevronUp, X } from "lucide-react-native";
+import { ChevronDown, ChevronUp } from "lucide-react-native";
 import {
   background,
   border,
   borderRadius,
+  borderWidth,
   fontFamilies,
-  fontSize,
   fontWeight,
   spacing,
   textStyles,
@@ -34,7 +34,7 @@ export interface SelectCoinItem {
   date: string;
   status?: UtxoCoinStatus;
   isSelected: boolean;
-  /** Coin is not Available — dims the checkbox, blocks toggling. */
+  /** Coin is not Available: dims the checkbox, blocks toggling. */
   isDisabled?: boolean;
 }
 
@@ -51,11 +51,13 @@ export interface SelectCoinsGroup {
   coins: SelectCoinItem[];
 }
 
+/**
+ * Pure screen body: starts at the Tools row. The nav bar (back, title, close),
+ * status bar and safe area belong to kastle-mobile.
+ */
 export interface SelectCoinsScreenProps {
-  /** Header title. Default "Select UTXOs". */
-  title?: string;
   tokenImage?: ImageSourcePropType;
-  /** "Select all" row text, e.g. "50 UTXOs · 321,154.20 KAS" */
+  /** "Select all" row text, e.g. "Total: 50 UTXOs · 321,154.20 KAS" */
   selectAllLabel: string;
   isAllSelected: boolean;
   groups: SelectCoinsGroup[];
@@ -67,8 +69,6 @@ export interface SelectCoinsScreenProps {
   selectedTotalLabel: string;
   /** Hint shown in place of the total while fewer than 2 are selected. Default "Select at least 2 UTXOs". */
   minSelectionHint?: string;
-  onBack?: () => void;
-  onClose?: () => void;
   onOpenSelectByAmount?: () => void;
   onOpenSort?: () => void;
   onToggleAll?: () => void;
@@ -79,7 +79,6 @@ export interface SelectCoinsScreenProps {
 }
 
 export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
-  title = "Select UTXOs",
   tokenImage,
   selectAllLabel,
   isAllSelected,
@@ -88,8 +87,6 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   selectedLabel,
   selectedTotalLabel,
   minSelectionHint = "Select at least 2 UTXOs",
-  onBack,
-  onClose,
   onOpenSelectByAmount,
   onOpenSort,
   onToggleAll,
@@ -102,19 +99,6 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
 
   return (
     <View style={styles.screen}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => onBack?.()} activeOpacity={0.7} hitSlop={HIT_SLOP}>
-          <ChevronLeft size={24} color={typography.t900} />
-        </TouchableOpacity>
-        <Text allowFontScaling={false} style={[textStyles.bodySemiboldLG, styles.title]}>
-          {title}
-        </Text>
-        <TouchableOpacity onPress={() => onClose?.()} activeOpacity={0.7} hitSlop={HIT_SLOP}>
-          <X size={18} color={typography.t900} />
-        </TouchableOpacity>
-      </View>
-
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -148,6 +132,9 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
             style={styles.cardHeader}
             onPress={() => onToggleAll?.()}
             activeOpacity={0.7}
+            accessibilityRole="checkbox"
+            accessibilityLabel="Select all"
+            accessibilityState={{ checked: isAllSelected }}
           >
             <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.headerLabel]}>
               {selectAllLabel}
@@ -159,11 +146,14 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
         {/* Address groups */}
         {groups.map((group) => (
           <View key={group.id} style={styles.card}>
-            <View style={[styles.cardHeader, group.isExpanded && styles.cardHeaderDivider]}>
+            <View style={[styles.cardHeader, styles.cardHeaderDivider]}>
               <TouchableOpacity
                 style={styles.groupToggle}
                 onPress={() => onToggleGroupExpanded?.(group.id)}
                 activeOpacity={0.7}
+                hitSlop={ROW_HIT_SLOP}
+                accessibilityRole="button"
+                accessibilityLabel={`${group.isExpanded ? "Collapse" : "Expand"} ${group.label}`}
               >
                 {group.isExpanded ? (
                   <ChevronUp size={16} color={typography.t600} />
@@ -178,17 +168,22 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
                   {group.label}
                 </Text>
               </TouchableOpacity>
-              <Text allowFontScaling={false} style={[styles.groupTotal, styles.headerLabel]}>
-                {group.totalLabel}
-              </Text>
-              <TouchableOpacity
-                onPress={() => onToggleGroup?.(group.id)}
-                disabled={group.isDisabled}
-                activeOpacity={0.7}
-                hitSlop={HIT_SLOP}
-              >
-                <UtxoCheckbox isChecked={group.isSelected} isDisabled={group.isDisabled} />
-              </TouchableOpacity>
+              <View style={styles.groupTotalRow}>
+                <Text allowFontScaling={false} style={[styles.groupTotal, styles.headerLabel]}>
+                  {group.totalLabel}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => onToggleGroup?.(group.id)}
+                  disabled={group.isDisabled}
+                  activeOpacity={0.7}
+                  hitSlop={CHECKBOX_HIT_SLOP}
+                  accessibilityRole="checkbox"
+                  accessibilityLabel={`Select ${group.label}`}
+                  accessibilityState={{ checked: group.isSelected, disabled: group.isDisabled }}
+                >
+                  <UtxoCheckbox isChecked={group.isSelected} isDisabled={group.isDisabled} />
+                </TouchableOpacity>
+              </View>
             </View>
             {group.isExpanded
               ? group.coins.map((coin) => (
@@ -232,23 +227,14 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   );
 };
 
-const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
+// Expand the 20px checkbox / 21px label line to a 44pt touch target (spacing.s11).
+const CHECKBOX_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
+const ROW_HIT_SLOP = { top: 12, bottom: 12, left: 0, right: 0 };
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: background.bg0,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: spacing.s5,
-    paddingVertical: spacing.s3,
-  },
-  title: {
-    flex: 1,
-    textAlign: "center",
-    color: typography.t900,
   },
   scroll: {
     flex: 1,
@@ -268,7 +254,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: white["5%"],
-    borderWidth: 1,
+    borderWidth: borderWidth.bw1,
     borderColor: border.b200,
     borderRadius: borderRadius["2xl"],
     overflow: "hidden",
@@ -277,12 +263,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: spacing.s3,
     paddingHorizontal: spacing.s3,
     paddingVertical: spacing.s2_5,
   },
   cardHeaderDivider: {
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidth.bw1,
     borderBottomColor: border.b200,
   },
   headerLabel: {
@@ -292,20 +277,23 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.s2,
   },
   groupLabel: {
     flex: 1,
   },
+  groupTotalRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.s3,
+  },
   groupTotal: {
+    ...textStyles.bodyNormalSM,
     fontFamily: fontFamilies["500"],
-    fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,
-    lineHeight: 21,
   },
   footer: {
     backgroundColor: background.bg0,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidth.bw1,
     borderTopColor: border.b200,
     paddingTop: spacing.s3,
     paddingHorizontal: spacing.s5,

@@ -60,7 +60,7 @@ const STATUS_CONFIG: Record<
   pending: { label: "Pending", color: info.i800, bg: info.background },
   maturing: { label: "Maturing", color: warning.w800, bg: warning.background },
   // Figma: "In use = Muted". Text colour is not given in the node output.
-  "in-use": { label: "In use", color: typography.t600, bg: background.muted },
+  "in-use": { label: "In use", color: background.bg800, bg: background.muted },
 };
 
 export interface UtxoCheckboxProps {
@@ -137,6 +137,9 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
         onPress={() => onToggle?.()}
         disabled={isDisabled}
         activeOpacity={0.7}
+        accessibilityRole="checkbox"
+        accessibilityLabel={`Select ${amount}`}
+        accessibilityState={{ checked: isSelected, disabled: isDisabled }}
       >
         {content}
       </TouchableOpacity>

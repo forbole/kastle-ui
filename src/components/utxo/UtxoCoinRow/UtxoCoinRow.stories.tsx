@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { View, StyleSheet } from "react-native";
 import { UtxoCoinRow } from "./UtxoCoinRow";
-import { background, border, borderRadius, spacing, white } from "../../../config/theme";
+import { background, border, borderRadius, borderWidth, spacing, white } from "../../../config/theme";
 
 const kaspaLogo = require("../../../../assets/kaspa-logo.png");
 
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: white["5%"],
-    borderWidth: 1,
+    borderWidth: borderWidth.bw1,
     borderColor: border.b200,
     borderRadius: borderRadius["2xl"],
     overflow: "hidden",

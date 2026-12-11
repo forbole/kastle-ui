@@ -1,40 +1,122 @@
-import React from "react";
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { View, StyleSheet } from "react-native";
 import { SelectCoinsScreen, SelectCoinsGroup } from "./SelectCoinsScreen";
 import { background } from "../../../config/theme";
+import type { UtxoCoinStatus } from "../UtxoCoinRow";
 
 const kaspaLogo = require("../../../../assets/kaspa-logo.png");
 
-const coins = (selected: string[]): SelectCoinsGroup["coins"] =>
-  [
-    { id: "c1", amount: "1.32 KAS", date: "Dec 2" },
-    { id: "c2", amount: "1,250,000.00 KAS", date: "Dec 1", status: "maturing" as const, isDisabled: true },
-    { id: "c3", amount: "0.82 KAS", date: "Nov 30" },
-    { id: "c4", amount: "12,480.25 KAS", date: "Nov 30" },
-    { id: "c5", amount: "0.76 KAS", date: "Nov 29" },
-    { id: "c6", amount: "308,642.75 KAS", date: "Nov 28" },
-  ].map((c) => ({ ...c, isSelected: selected.includes(c.id) }));
+interface DemoCoin {
+  id: string;
+  kas: number;
+  date: string;
+  status?: UtxoCoinStatus;
+}
 
-const buildGroups = (selected: string[]): SelectCoinsGroup[] => [
+interface DemoGroup {
+  id: string;
+  label: string;
+  totalLabel: string;
+  coins: DemoCoin[];
+}
+
+const DEMO_GROUPS: DemoGroup[] = [
   {
     id: "g1",
     label: "kaspa:qr34s…45f · 51 UTXOs",
     totalLabel: "321,154.20 KAS",
-    isExpanded: true,
-    isSelected: false,
-    coins: coins(selected),
+    coins: [
+      { id: "c1", kas: 1.32, date: "Dec 2" },
+      { id: "c2", kas: 1250000, date: "Dec 1", status: "maturing" },
+      { id: "c3", kas: 0.82, date: "Nov 30" },
+      { id: "c4", kas: 12480.25, date: "Nov 30" },
+      { id: "c5", kas: 0.76, date: "Nov 29" },
+      { id: "c6", kas: 308642.75, date: "Nov 28" },
+    ],
   },
   {
     id: "g2",
     label: "kaspa:qp92m…8kd · 2 UTXOs",
     totalLabel: "0.00 KAS",
-    isExpanded: false,
-    isSelected: false,
-    isDisabled: true,
     coins: [],
   },
 ];
+
+/** Demo rate for the fiat estimate (12,482.39 KAS is about $2,496.48 in the design). */
+const DEMO_FIAT_PER_KAS = 0.2;
+
+const fmt = (n: number) =>
+  n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const isAvailable = (c: DemoCoin) => c.status === undefined || c.status === "available";
+
+/**
+ * Stateful wrapper: the parent owns selection + expansion and derives the
+ * counts, labels and the Review state, like the real app will.
+ */
+const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
+  const [selected, setSelected] = useState<string[]>(initialSelected);
+  const [expanded, setExpanded] = useState<string[]>(["g1"]);
+
+  const allCoins = DEMO_GROUPS.flatMap((g) => g.coins);
+  const available = allCoins.filter(isAvailable);
+
+  const setMany = (ids: string[], on: boolean) =>
+    setSelected((prev) =>
+      on ? Array.from(new Set([...prev, ...ids])) : prev.filter((id) => !ids.includes(id)),
+    );
+
+  const allSelected = available.length > 0 && available.every((c) => selected.includes(c.id));
+
+  const groups: SelectCoinsGroup[] = DEMO_GROUPS.map((g) => {
+    const groupAvailable = g.coins.filter(isAvailable);
+    return {
+      id: g.id,
+      label: g.label,
+      totalLabel: g.totalLabel,
+      isExpanded: expanded.includes(g.id),
+      isSelected:
+        groupAvailable.length > 0 && groupAvailable.every((c) => selected.includes(c.id)),
+      isDisabled: groupAvailable.length === 0,
+      coins: g.coins.map((c) => ({
+        id: c.id,
+        amount: `${fmt(c.kas)} KAS`,
+        date: c.date,
+        status: c.status,
+        isSelected: selected.includes(c.id),
+        isDisabled: !isAvailable(c),
+      })),
+    };
+  });
+
+  const selectedCoins = allCoins.filter((c) => selected.includes(c.id));
+  const count = selectedCoins.length;
+  const total = selectedCoins.reduce((sum, c) => sum + c.kas, 0);
+
+  return (
+    <SelectCoinsScreen
+      tokenImage={kaspaLogo}
+      selectAllLabel="Total: 50 UTXOs · 321,154.20 KAS"
+      isAllSelected={allSelected}
+      groups={groups}
+      selectedCount={count}
+      selectedLabel={`${count} UTXO${count === 1 ? "" : "s"} selected`}
+      selectedTotalLabel={`${fmt(total)} KAS · ≈ $${fmt(total * DEMO_FIAT_PER_KAS)}`}
+      onToggleAll={() => setMany(available.map((c) => c.id), !allSelected)}
+      onToggleGroup={(id) => {
+        const ids = (DEMO_GROUPS.find((g) => g.id === id)?.coins ?? [])
+          .filter(isAvailable)
+          .map((c) => c.id);
+        setMany(ids, !ids.every((i) => selected.includes(i)));
+      }}
+      onToggleGroupExpanded={(id) =>
+        setExpanded((prev) => (prev.includes(id) ? prev.filter((e) => e !== id) : [...prev, id]))
+      }
+      onToggleCoin={(id) => setMany([id], !selected.includes(id))}
+    />
+  );
+};
 
 const meta: Meta<typeof SelectCoinsScreen> = {
   title: "UTXO/Screens/SelectCoinsScreen",
@@ -43,20 +125,6 @@ const meta: Meta<typeof SelectCoinsScreen> = {
     layout: "fullscreen",
     backgrounds: { default: "kastle" },
     viewport: { defaultViewport: "iphone14" },
-  },
-  args: {
-    tokenImage: kaspaLogo,
-    selectAllLabel: "50 UTXOs · 321,154.20 KAS",
-    isAllSelected: false,
-    onBack: () => {},
-    onClose: () => {},
-    onOpenSelectByAmount: () => {},
-    onOpenSort: () => {},
-    onToggleAll: () => {},
-    onToggleGroup: () => {},
-    onToggleGroupExpanded: () => {},
-    onToggleCoin: () => {},
-    onReview: () => {},
   },
   decorators: [
     (Story) => (
@@ -70,34 +138,19 @@ const meta: Meta<typeof SelectCoinsScreen> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Three coins selected: summary shows count + total, Review enabled. */
+/** Three coins selected: summary shows count + total, Review enabled. Fully interactive. */
 export const Default: Story = {
-  args: {
-    groups: buildGroups(["c1", "c3", "c4"]),
-    selectedCount: 3,
-    selectedLabel: "3 UTXOs selected",
-    selectedTotalLabel: "12,482.39 KAS · ≈ $2,496.48",
-  },
+  render: () => <Demo initialSelected={["c1", "c3", "c4"]} />,
 };
 
-/** One coin selected: hint replaces the total, Review disabled. */
+/** One coin selected: hint replaces the total, Review disabled. Tap a second coin to enable it. */
 export const FewerThanTwo: Story = {
-  args: {
-    groups: buildGroups(["c1"]),
-    selectedCount: 1,
-    selectedLabel: "1 UTXO selected",
-    selectedTotalLabel: "1.32 KAS · ≈ $0.26",
-  },
+  render: () => <Demo initialSelected={["c1"]} />,
 };
 
 /** Nothing selected yet. */
 export const EmptySelection: Story = {
-  args: {
-    groups: buildGroups([]),
-    selectedCount: 0,
-    selectedLabel: "0 UTXOs selected",
-    selectedTotalLabel: "0.00 KAS",
-  },
+  render: () => <Demo initialSelected={[]} />,
 };
 
 const styles = StyleSheet.create({

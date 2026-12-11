@@ -35,7 +35,14 @@ const Demo: React.FC<{
 const meta: Meta<typeof SelectByAmountSheet> = {
   title: "UTXO/Components/SelectByAmountSheet",
   component: SelectByAmountSheet,
+  tags: ["unverified"],
   parameters: {
+    docs: {
+      description: {
+        component:
+          "Keyboard not checked on iOS/Android devices. iOS keyboard avoidance follows AddCustomNodeSheet but has only been type-checked.",
+      },
+    },
     layout: "fullscreen",
     backgrounds: { default: "kastle" },
     viewport: { defaultViewport: "iphone14" },
