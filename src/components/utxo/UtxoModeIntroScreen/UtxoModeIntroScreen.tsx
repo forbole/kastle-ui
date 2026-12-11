@@ -1,0 +1,143 @@
+import React from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Coins, Info } from "lucide-react-native";
+import { BottomActionBar } from "../../BottomActionBar/BottomActionBar";
+import {
+  background,
+  borderRadius,
+  primary,
+  spacing,
+  textStyles,
+  typography,
+} from "../../../config/theme";
+
+export interface UtxoModeIntroScreenProps {
+  /**
+   * Hero graphic (Figma 353×145 gradient tile with coins). ⚠️ Figma-only
+   * artwork, not an asset in this repo: callers pass their own, the default is
+   * a neutral Lucide placeholder.
+   */
+  illustration?: React.ReactNode;
+  /** Headline. Figma: "UTXO mode is on". */
+  title: string;
+  /** Body paragraph under the title. */
+  body: string;
+  /** Link label under the body. Figma: "What is a UTXO?". */
+  whatIsUtxoLabel?: string;
+  /** Tap on the "What is a UTXO?" link (parent opens its explainer). */
+  onWhatIsUtxo?: () => void;
+  /** Primary button label. Figma: "View UTXOs". */
+  viewUtxosLabel?: string;
+  /** Tap on "View UTXOs". */
+  onViewUtxos?: () => void;
+  /** Outline button label. Figma: "Close". */
+  closeLabel?: string;
+  /** Tap on "Close". */
+  onClose?: () => void;
+}
+
+/**
+ * Intro shown once after turning UTXO mode on (Figma "9 Intro — once after
+ * turning on"). Body-only: status bar, header and home indicator live in
+ * kastle-mobile. Same shape as `VaultIntroScreen`: content on top, stacked
+ * buttons pinned to the bottom. Pure — all copy via props.
+ */
+export const UtxoModeIntroScreen: React.FC<UtxoModeIntroScreenProps> = ({
+  illustration,
+  title,
+  body,
+  whatIsUtxoLabel = "What is a UTXO?",
+  onWhatIsUtxo,
+  viewUtxosLabel = "View UTXOs",
+  onViewUtxos,
+  closeLabel = "Close",
+  onClose,
+}) => (
+  <View style={styles.screen}>
+    <View style={styles.content}>
+      <View style={styles.graphic}>
+        {illustration ?? <Coins size={spacing.s10} color={typography.t500} />}
+      </View>
+
+      <View style={styles.textGroup}>
+        <Text allowFontScaling={false} style={styles.title}>
+          {title}
+        </Text>
+        <Text allowFontScaling={false} style={styles.body}>
+          {body}
+        </Text>
+      </View>
+
+      <TouchableOpacity
+        onPress={onWhatIsUtxo}
+        activeOpacity={0.6}
+        disabled={!onWhatIsUtxo}
+        hitSlop={{ top: 10, bottom: 10, left: 14, right: 14 }}
+        style={styles.link}
+        accessibilityRole="link"
+        accessibilityLabel={whatIsUtxoLabel}
+      >
+        <Info size={spacing.s6} color={primary.p500} />
+        <Text allowFontScaling={false} style={styles.linkText}>
+          {whatIsUtxoLabel}
+        </Text>
+      </TouchableOpacity>
+    </View>
+
+    <BottomActionBar
+      buttons={[
+        { label: viewUtxosLabel, onPress: onViewUtxos },
+        { label: closeLabel, variant: "outline", onPress: onClose },
+      ]}
+    />
+  </View>
+);
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    justifyContent: "space-between",
+  },
+  content: {
+    // Figma: 110 from the top, 50 of it status bar. No spacing token for 60, s16 = 64.
+    paddingTop: spacing.s16,
+    paddingHorizontal: spacing.s5,
+    alignItems: "center",
+    gap: spacing.s3,
+  },
+  graphic: {
+    alignSelf: "stretch",
+    height: 145,
+    borderRadius: borderRadius["2xl"],
+    backgroundColor: background.bg100,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    // Figma 12px spacer under the graphic
+    marginBottom: spacing.s3,
+  },
+  textGroup: {
+    alignItems: "center",
+    gap: spacing.s3,
+  },
+  title: {
+    ...textStyles.headingXL,
+    color: typography.t900,
+    textAlign: "center",
+  },
+  body: {
+    ...textStyles.bodyNormalMD,
+    color: typography.t600,
+    textAlign: "center",
+  },
+  link: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.s1_5,
+  },
+  linkText: {
+    ...textStyles.bodyNormalSM,
+    color: primary.p500,
+    textAlign: "center",
+  },
+});
