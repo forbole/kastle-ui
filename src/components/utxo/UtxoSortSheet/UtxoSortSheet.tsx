@@ -5,6 +5,7 @@ import {
   background,
   border,
   borderRadius,
+  borderWidth,
   fontFamilies,
   fontSize,
   fontWeight,
@@ -58,7 +59,13 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
         <Text allowFontScaling={false} style={[textStyles.bodySemiboldLG, styles.title]}>
           Sort
         </Text>
-        <TouchableOpacity onPress={() => onClose()} activeOpacity={0.7} hitSlop={HIT_SLOP}>
+        <TouchableOpacity
+          onPress={() => onClose()}
+          activeOpacity={0.7}
+          hitSlop={HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+        >
           <X size={18} color={typography.t900} />
         </TouchableOpacity>
       </View>
@@ -78,6 +85,9 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
                 style={[styles.chip, isSelected && styles.chipSelected]}
                 onPress={() => onSelect?.(option.id)}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={option.label}
+                accessibilityState={{ selected: isSelected }}
               >
                 <Text
                   allowFontScaling={false}
@@ -97,7 +107,8 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
   </ActionSheet>
 );
 
-const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
+// 18px icon + 13px each side = 44pt touch target (spacing.s11).
+const HIT_SLOP = { top: 13, bottom: 13, left: 13, right: 13 };
 
 const styles = StyleSheet.create({
   container: {
@@ -105,9 +116,9 @@ const styles = StyleSheet.create({
     backgroundColor: background.bg100,
     borderTopLeftRadius: borderRadius["3xl"],
     borderTopRightRadius: borderRadius["3xl"],
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
+    borderTopWidth: borderWidth.bw1,
+    borderLeftWidth: borderWidth.bw1,
+    borderRightWidth: borderWidth.bw1,
     borderColor: border.b300,
     paddingHorizontal: spacing.s5,
     paddingTop: spacing.s2,
@@ -152,7 +163,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: borderRadius.xl,
-    borderWidth: 1,
+    borderWidth: borderWidth.bw1,
     borderColor: border.b200,
     backgroundColor: white["5%"],
   },
