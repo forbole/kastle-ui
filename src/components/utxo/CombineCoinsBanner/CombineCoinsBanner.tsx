@@ -21,11 +21,17 @@ export interface CombineCoinsBannerProps {
   title: string;
   /** One line under the title, e.g. "Combine 48 small UTXOs". */
   body: string;
-  /** Button label. */
+  /** Button label. Finish state (Figma 6a): "Close". */
   combineLabel?: string;
-  /** Tap on the Combine button. */
+  /**
+   * Tap on the button. Figma's finish state keeps the same button slot with the
+   * label "Close", so one callback serves both: the parent decides what it does.
+   */
   onCombine?: () => void;
-  /** Tap on the ⓘ next to the title (parent opens HowCoinsWorkSheet). */
+  /**
+   * Tap on the ⓘ next to the title (parent opens HowCoinsWorkSheet). The ⓘ only
+   * renders when this is passed; leave it out for the finish state.
+   */
   onInfoPress?: () => void;
   /**
    * The 40px graphic on the left. ⚠️ Figma draws a gradient tile with coins
@@ -38,6 +44,9 @@ export interface CombineCoinsBannerProps {
 /**
  * Home banner "Lower your send fees" — strip with a 40px graphic, title + ⓘ,
  * one body line and a Combine button (Figma "Banner strip").
+ *
+ * Finish state (Figma 6a): title "Send fees lowered", body "48 UTXOs combined
+ * into 1", `combineLabel="Close"`, no `onInfoPress` (so no ⓘ).
  *
  * Not built on NotificationBanner: that one is a card with a text-link CTA and
  * optional full-bleed art; the strip is a compact row with a Button.
@@ -64,16 +73,17 @@ export const CombineCoinsBanner: React.FC<CombineCoinsBannerProps> = ({
         >
           {title}
         </Text>
-        <TouchableOpacity
-          onPress={onInfoPress}
-          activeOpacity={0.6}
-          hitSlop={14}
-          disabled={!onInfoPress}
-          accessibilityRole="button"
-          accessibilityLabel="How coins work"
-        >
-          <Info size={16} color={typography.t900} />
-        </TouchableOpacity>
+        {onInfoPress ? (
+          <TouchableOpacity
+            onPress={onInfoPress}
+            activeOpacity={0.6}
+            hitSlop={14}
+            accessibilityRole="button"
+            accessibilityLabel="How coins work"
+          >
+            <Info size={16} color={typography.t900} />
+          </TouchableOpacity>
+        ) : null}
       </View>
       <Text
         allowFontScaling={false}

@@ -49,6 +49,16 @@ export const Default: Story = {
   render: (args) => <BannerDemo {...args} />,
 };
 
+/** Finish state (Figma 6a): no ⓘ, button reads "Close". */
+export const Finished: Story = {
+  args: {
+    title: "Send fees lowered",
+    body: "48 UTXOs combined into 1",
+    combineLabel: "Close",
+    onInfoPress: undefined,
+  },
+};
+
 /** Long count, to check the body wraps instead of pushing the button out. */
 export const LongCount: Story = {
   args: {

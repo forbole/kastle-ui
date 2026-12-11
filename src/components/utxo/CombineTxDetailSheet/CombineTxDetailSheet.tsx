@@ -6,7 +6,6 @@ import {
   background,
   border,
   borderRadius,
-  borderWidth,
   primary,
   spacing,
   success,
@@ -114,7 +113,7 @@ export const CombineTxDetailSheet: React.FC<CombineTxDetailSheetProps> = ({
             <TouchableOpacity
               onPress={onCopyTxId}
               activeOpacity={0.6}
-              hitSlop={14}
+              hitSlop={{ top: 8, bottom: 8, left: 14, right: 14 }}
               disabled={!onCopyTxId}
               accessibilityRole="button"
               accessibilityLabel="Copy transaction ID"
@@ -131,7 +130,7 @@ export const CombineTxDetailSheet: React.FC<CombineTxDetailSheetProps> = ({
           <TouchableOpacity
             onPress={onViewTransaction}
             activeOpacity={0.6}
-            hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+            hitSlop={{ top: 8, bottom: 8, left: 14, right: 14 }}
             disabled={!onViewTransaction}
             accessibilityRole="link"
             accessibilityLabel="View transaction"
@@ -142,6 +141,9 @@ export const CombineTxDetailSheet: React.FC<CombineTxDetailSheetProps> = ({
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* iOS home indicator */}
+      <View style={styles.homeIndicatorSpacer} />
     </View>
   </ActionSheet>
 );
@@ -153,14 +155,13 @@ const styles = StyleSheet.create({
     backgroundColor: background.bg100,
     borderTopLeftRadius: borderRadius["3xl"],
     borderTopRightRadius: borderRadius["3xl"],
-    borderTopWidth: borderWidth.bw1,
-    borderLeftWidth: borderWidth.bw1,
-    borderRightWidth: borderWidth.bw1,
-    borderColor: border.b300,
     paddingTop: spacing.s2,
     paddingHorizontal: spacing.s5,
-    // Figma pb 50 = 34 home indicator + 16. No spacing token for 50.
-    paddingBottom: spacing.s12 + spacing.s0_5,
+    // Figma pb 50 = 16 + the 34 home-indicator spacer rendered below.
+    paddingBottom: spacing.s4,
+  },
+  homeIndicatorSpacer: {
+    height: 34,
   },
   handlebarWrapper: {
     alignItems: "center",
