@@ -2,7 +2,14 @@ import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SelectByAmountSheet } from "./SelectByAmountSheet";
-import { background, borderRadius, primary, spacing, textStyles, typography } from "../../../config/theme";
+import {
+  background,
+  borderRadius,
+  primary,
+  spacing,
+  textStyles,
+  typography,
+} from "../../../config/theme";
 
 const Demo: React.FC<{
   initialAmount: string;
@@ -14,8 +21,15 @@ const Demo: React.FC<{
 
   return (
     <View style={styles.demo}>
-      <TouchableOpacity style={styles.trigger} onPress={() => setOpen(true)} activeOpacity={0.7}>
-        <Text allowFontScaling={false} style={[textStyles.bodySemiboldMD, styles.triggerText]}>
+      <TouchableOpacity
+        style={styles.trigger}
+        onPress={() => setOpen(true)}
+        activeOpacity={0.7}
+      >
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodySemiboldMD, styles.triggerText]}
+        >
           Open Select by amount
         </Text>
       </TouchableOpacity>
@@ -60,7 +74,10 @@ export const Default: Story = {
 /** Amount entered: parent-computed preview, Confirm enabled. */
 export const Filled: Story = {
   render: () => (
-    <Demo initialAmount="100" previewLabel="48 of 50 available UTXOs · 31.20 KAS" />
+    <Demo
+      initialAmount="100"
+      previewLabel="48 of 50 available UTXOs · 31.20 KAS"
+    />
   ),
 };
 

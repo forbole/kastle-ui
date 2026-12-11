@@ -51,9 +51,13 @@ const sumKas = (coins: DemoCoin[]) => coins.reduce((sum, c) => sum + c.kas, 0);
 const DEMO_FIAT_PER_KAS = 0.2;
 
 const fmt = (n: number) =>
-  n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  n.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
-const isAvailable = (c: DemoCoin) => c.status === undefined || c.status === "available";
+const isAvailable = (c: DemoCoin) =>
+  c.status === undefined || c.status === "available";
 
 /**
  * Stateful wrapper: the parent owns selection and derives the
@@ -67,10 +71,13 @@ const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
 
   const setMany = (ids: string[], on: boolean) =>
     setSelected((prev) =>
-      on ? Array.from(new Set([...prev, ...ids])) : prev.filter((id) => !ids.includes(id)),
+      on
+        ? Array.from(new Set([...prev, ...ids]))
+        : prev.filter((id) => !ids.includes(id)),
     );
 
-  const allSelected = available.length > 0 && available.every((c) => selected.includes(c.id));
+  const allSelected =
+    available.length > 0 && available.every((c) => selected.includes(c.id));
 
   const groups: SelectCoinsGroup[] = DEMO_GROUPS.map((g) => {
     const groupAvailable = g.coins.filter(isAvailable);
@@ -79,7 +86,8 @@ const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
       label: `${g.address} · ${g.coins.length} UTXOs`,
       totalLabel: `${fmt(sumKas(g.coins))} KAS`,
       isSelected:
-        groupAvailable.length > 0 && groupAvailable.every((c) => selected.includes(c.id)),
+        groupAvailable.length > 0 &&
+        groupAvailable.every((c) => selected.includes(c.id)),
       isDisabled: groupAvailable.length === 0,
       coins: g.coins.map((c) => ({
         id: c.id,
@@ -105,7 +113,12 @@ const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
       selectedCount={count}
       selectedLabel={`${count} UTXO${count === 1 ? "" : "s"} selected`}
       selectedTotalLabel={`${fmt(total)} KAS · ≈ $${fmt(total * DEMO_FIAT_PER_KAS)}`}
-      onToggleAll={() => setMany(available.map((c) => c.id), !allSelected)}
+      onToggleAll={() =>
+        setMany(
+          available.map((c) => c.id),
+          !allSelected,
+        )
+      }
       onToggleGroup={(id) => {
         const ids = (DEMO_GROUPS.find((g) => g.id === id)?.coins ?? [])
           .filter(isAvailable)

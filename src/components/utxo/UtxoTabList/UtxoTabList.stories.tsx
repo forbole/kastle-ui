@@ -34,7 +34,10 @@ type Story = StoryObj<typeof meta>;
 /** Stand-in for the combine banner, which is a separate component built elsewhere. */
 const BannerPlaceholder: React.FC = () => (
   <View style={styles.banner}>
-    <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.bannerText]}>
+    <Text
+      allowFontScaling={false}
+      style={[textStyles.bodyNormalSM, styles.bannerText]}
+    >
       Combine banner slot
     </Text>
   </View>
@@ -45,10 +48,28 @@ export const Default: Story = {
   args: {
     banner: <BannerPlaceholder />,
     coins: [
-      { id: "1", amount: "12.90 KAS", fiat: "≈ $2.58", date: "Dec 2", status: "pending" },
+      {
+        id: "1",
+        amount: "12.90 KAS",
+        fiat: "≈ $2.58",
+        date: "Dec 2",
+        status: "pending",
+      },
       { id: "2", amount: "1.32 KAS", fiat: "≈ $0.26", date: "Dec 2" },
-      { id: "3", amount: "1,250,000.00 KAS", fiat: "≈ $250,000.00", date: "Dec 1", status: "maturing" },
-      { id: "4", amount: "3.50 KAS", fiat: "≈ $0.70", date: "Dec 1", status: "in-use" },
+      {
+        id: "3",
+        amount: "1,250,000.00 KAS",
+        fiat: "≈ $250,000.00",
+        date: "Dec 1",
+        status: "maturing",
+      },
+      {
+        id: "4",
+        amount: "3.50 KAS",
+        fiat: "≈ $0.70",
+        date: "Dec 1",
+        status: "in-use",
+      },
       { id: "5", amount: "0.82 KAS", fiat: "≈ $0.16", date: "Nov 30" },
     ],
   },
@@ -57,7 +78,15 @@ export const Default: Story = {
 /** One UTXO: nothing to combine, so no banner. Same card. */
 export const SingleCoin: Story = {
   args: {
-    coins: [{ id: "1", amount: "12.90 KAS", fiat: "≈ $2.58", date: "Dec 2", status: "pending" }],
+    coins: [
+      {
+        id: "1",
+        amount: "12.90 KAS",
+        fiat: "≈ $2.58",
+        date: "Dec 2",
+        status: "pending",
+      },
+    ],
   },
 };
 

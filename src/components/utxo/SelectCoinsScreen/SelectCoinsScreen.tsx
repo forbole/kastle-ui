@@ -132,7 +132,10 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
             accessibilityLabel="Select all"
             accessibilityState={{ checked: isAllSelected }}
           >
-            <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.headerLabel]}>
+            <Text
+              allowFontScaling={false}
+              style={[textStyles.bodyNormalSM, styles.headerLabel]}
+            >
               {selectAllLabel}
             </Text>
             <UtxoCheckbox isChecked={isAllSelected} />
@@ -146,12 +149,19 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
               <Text
                 allowFontScaling={false}
                 numberOfLines={1}
-                style={[textStyles.bodyNormalSM, styles.headerLabel, styles.groupLabel]}
+                style={[
+                  textStyles.bodyNormalSM,
+                  styles.headerLabel,
+                  styles.groupLabel,
+                ]}
               >
                 {group.label}
               </Text>
               <View style={styles.groupTotalRow}>
-                <Text allowFontScaling={false} style={[styles.groupTotal, styles.headerLabel]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.groupTotal, styles.headerLabel]}
+                >
                   {group.totalLabel}
                 </Text>
                 <TouchableOpacity
@@ -161,9 +171,15 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
                   hitSlop={CHECKBOX_HIT_SLOP}
                   accessibilityRole="checkbox"
                   accessibilityLabel={`Select ${group.label}`}
-                  accessibilityState={{ checked: group.isSelected, disabled: group.isDisabled }}
+                  accessibilityState={{
+                    checked: group.isSelected,
+                    disabled: group.isDisabled,
+                  }}
                 >
-                  <UtxoCheckbox isChecked={group.isSelected} isDisabled={group.isDisabled} />
+                  <UtxoCheckbox
+                    isChecked={group.isSelected}
+                    isDisabled={group.isDisabled}
+                  />
                 </TouchableOpacity>
               </View>
             </View>
@@ -187,10 +203,16 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
       {/* Sticky footer */}
       <View style={styles.footer}>
         <View style={styles.summary}>
-          <Text allowFontScaling={false} style={[textStyles.bodySemiboldMD, styles.summaryTitle]}>
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodySemiboldMD, styles.summaryTitle]}
+          >
             {selectedLabel}
           </Text>
-          <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.summaryDetail]}>
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodyNormalSM, styles.summaryDetail]}
+          >
             {isReviewDisabled ? minSelectionHint : selectedTotalLabel}
           </Text>
         </View>
