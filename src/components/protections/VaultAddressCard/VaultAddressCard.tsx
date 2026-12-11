@@ -30,6 +30,18 @@ export interface VaultAddressCardProps {
   onPressInfo?: () => void;
 }
 
+/**
+ * Backup-box copy icon: 16pt icon + 2pt top pad = 16×18 drawn box. Slop takes
+ * it to 44×44 while staying inside the box's own padding [12,16] — top is
+ * capped at 12 (the box's top padding), the extra goes to the bottom.
+ */
+const BARE_COPY_HIT_SLOP = {
+  top: spacing.s3,
+  bottom: spacing.s3_5,
+  left: spacing.s3_5,
+  right: spacing.s3_5,
+};
+
 export const VaultAddressCard: React.FC<VaultAddressCardProps> = ({
   address,
   onPressCopy,
@@ -86,7 +98,7 @@ export const VaultAddressCard: React.FC<VaultAddressCardProps> = ({
       </Text>
       <TouchableOpacity
         onPress={onPressCopy}
-        hitSlop={8}
+        hitSlop={BARE_COPY_HIT_SLOP}
         style={styles.bareCopy}
       >
         <Copy size={16} color={colors.textSecondary} strokeWidth={1.5} />
