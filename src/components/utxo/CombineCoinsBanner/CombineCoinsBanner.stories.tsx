@@ -49,12 +49,12 @@ export const Default: Story = {
   render: (args) => <BannerDemo {...args} />,
 };
 
-/** Finish state (Figma 6a): no ⓘ, button reads "Close". */
+/** Finish state: no ⓘ, the button is a ✕ icon. */
 export const Finished: Story = {
   args: {
     title: "Send fees lowered",
     body: "48 UTXOs combined into 1",
-    combineLabel: "Close",
+    isFinished: true,
     onInfoPress: undefined,
   },
 };
