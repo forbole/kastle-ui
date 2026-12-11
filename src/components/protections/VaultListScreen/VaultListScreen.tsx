@@ -16,10 +16,16 @@ import {
 const CARD_HEIGHT = 222;
 const SKELETON_COUNT = 4;
 
-/** 20pt eye icon + 12 each side = 44×44 tap target; the drawn row is unchanged. */
+/**
+ * 20pt eye icon → 44×44 tap target; the drawn row is unchanged. The icon sits
+ * 8.5pt below this screen's top edge (8 balance pad + 0.5 centring in the 21pt
+ * label row), and in the app the screen is the first child of a ScrollView
+ * with no top padding, which drops touches outside its bounds. So top is
+ * capped at 8 and the extra goes bottom, over the non-tappable amount text.
+ */
 const EYE_HIT_SLOP = {
-  top: spacing.s3,
-  bottom: spacing.s3,
+  top: spacing.s2,
+  bottom: spacing.s4,
   left: spacing.s3,
   right: spacing.s3,
 };
