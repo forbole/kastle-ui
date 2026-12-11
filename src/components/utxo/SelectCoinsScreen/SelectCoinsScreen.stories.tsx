@@ -16,19 +16,19 @@ interface DemoCoin {
 
 interface DemoGroup {
   id: string;
-  label: string;
-  totalLabel: string;
+  /** Shortened address, kaspa: prefix kept. */
+  address: string;
   coins: DemoCoin[];
 }
 
+// Every count and total shown on screen is derived from these rows.
 const DEMO_GROUPS: DemoGroup[] = [
   {
     id: "g1",
-    label: "kaspa:qr34s…45f · 51 UTXOs",
-    totalLabel: "321,154.20 KAS",
+    address: "kaspa:qr34s…45f",
     coins: [
       { id: "c1", kas: 1.32, date: "Dec 2" },
-      { id: "c2", kas: 1250000, date: "Dec 1", status: "maturing" },
+      { id: "c2", kas: 1250, date: "Dec 1", status: "maturing" },
       { id: "c3", kas: 0.82, date: "Nov 30" },
       { id: "c4", kas: 12480.25, date: "Nov 30" },
       { id: "c5", kas: 0.76, date: "Nov 29" },
@@ -37,11 +37,15 @@ const DEMO_GROUPS: DemoGroup[] = [
   },
   {
     id: "g2",
-    label: "kaspa:qp92m…8kd · 2 UTXOs",
-    totalLabel: "0.00 KAS",
-    coins: [],
+    address: "kaspa:qp92m…8kd",
+    coins: [
+      { id: "c7", kas: 48.2, date: "Nov 27" },
+      { id: "c8", kas: 0.55, date: "Nov 26" },
+    ],
   },
 ];
+
+const sumKas = (coins: DemoCoin[]) => coins.reduce((sum, c) => sum + c.kas, 0);
 
 /** Demo rate for the fiat estimate (12,482.39 KAS is about $2,496.48 in the design). */
 const DEMO_FIAT_PER_KAS = 0.2;
@@ -57,7 +61,6 @@ const isAvailable = (c: DemoCoin) => c.status === undefined || c.status === "ava
  */
 const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
   const [selected, setSelected] = useState<string[]>(initialSelected);
-  const [expanded, setExpanded] = useState<string[]>(["g1"]);
 
   const allCoins = DEMO_GROUPS.flatMap((g) => g.coins);
   const available = allCoins.filter(isAvailable);
@@ -73,9 +76,8 @@ const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
     const groupAvailable = g.coins.filter(isAvailable);
     return {
       id: g.id,
-      label: g.label,
-      totalLabel: g.totalLabel,
-      isExpanded: expanded.includes(g.id),
+      label: `${g.address} · ${g.coins.length} UTXOs`,
+      totalLabel: `${fmt(sumKas(g.coins))} KAS`,
       isSelected:
         groupAvailable.length > 0 && groupAvailable.every((c) => selected.includes(c.id)),
       isDisabled: groupAvailable.length === 0,
@@ -97,7 +99,7 @@ const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
   return (
     <SelectCoinsScreen
       tokenImage={kaspaLogo}
-      selectAllLabel="Total: 50 UTXOs · 321,154.20 KAS"
+      selectAllLabel={`Total: ${allCoins.length} UTXOs · ${fmt(sumKas(allCoins))} KAS`}
       isAllSelected={allSelected}
       groups={groups}
       selectedCount={count}
@@ -110,9 +112,6 @@ const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
           .map((c) => c.id);
         setMany(ids, !ids.every((i) => selected.includes(i)));
       }}
-      onToggleGroupExpanded={(id) =>
-        setExpanded((prev) => (prev.includes(id) ? prev.filter((e) => e !== id) : [...prev, id]))
-      }
       onToggleCoin={(id) => setMany([id], !selected.includes(id))}
     />
   );

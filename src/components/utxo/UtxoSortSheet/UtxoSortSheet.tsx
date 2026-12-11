@@ -85,6 +85,7 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
                 style={[styles.chip, isSelected && styles.chipSelected]}
                 onPress={() => onSelect?.(option.id)}
                 activeOpacity={0.7}
+                hitSlop={{ top: 2, bottom: 2 }}
                 accessibilityRole="button"
                 accessibilityLabel={option.label}
                 accessibilityState={{ selected: isSelected }}
