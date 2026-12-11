@@ -73,7 +73,7 @@ export const HowCoinsWorkSheet: React.FC<HowCoinsWorkSheetProps> = ({
           <TouchableOpacity
             onPress={onClose}
             activeOpacity={0.6}
-            hitSlop={8}
+            hitSlop={14}
             accessibilityRole="button"
             accessibilityLabel="Close"
           >
@@ -195,6 +195,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.s5,
     paddingTop: spacing.s4,
+    paddingBottom: spacing.s4,
     gap: spacing.s4,
   },
   body: {
@@ -208,7 +209,7 @@ const styles = StyleSheet.create({
   diagram: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6, // ⚠️ Figma 6; no spacing token between s1 (4) and s2 (8)
+    gap: spacing.s1_5,
   },
   diagramCard: {
     flex: 1,
@@ -232,6 +233,9 @@ const styles = StyleSheet.create({
     color: typography.t600,
   },
   modeRow: {
+    // Figma: a 4px spacer node sits between the text and this card, each side
+    // with the 16 content gap = 16 + 4 + 16. The scroll gap gives one 16.
+    marginTop: spacing.s1 + spacing.s4,
     minHeight: 68,
     flexDirection: "row",
     alignItems: "center",
@@ -247,8 +251,10 @@ const styles = StyleSheet.create({
     color: typography.t900,
   },
   footer: {
+    // Figma: 8px spacer node between the card and the button = 16 + 8 + 16.
+    // scrollContent bottom padding gives the first 16.
     paddingHorizontal: spacing.s5,
-    paddingTop: spacing.s4,
+    paddingTop: spacing.s2 + spacing.s4,
   },
   homeIndicator: {
     height: 34,

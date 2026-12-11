@@ -1,8 +1,23 @@
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { CombineCoinsBanner } from "./CombineCoinsBanner";
+import { HowCoinsWorkSheet } from "../HowCoinsWorkSheet";
 import { background, spacing } from "../../../config/theme";
+
+const BannerDemo = (args: React.ComponentProps<typeof CombineCoinsBanner>) => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <CombineCoinsBanner {...args} onInfoPress={() => setIsOpen(true)} />
+      <HowCoinsWorkSheet
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        onPrimaryPress={() => setIsOpen(false)}
+      />
+    </>
+  );
+};
 
 const meta: Meta<typeof CombineCoinsBanner> = {
   title: "UTXO/Components/CombineCoinsBanner",
@@ -29,8 +44,10 @@ const meta: Meta<typeof CombineCoinsBanner> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Copy from Figma (Home banner). */
-export const Default: Story = {};
+/** Copy from Figma (Home banner). Tap (i) to open the How coins work sheet. */
+export const Default: Story = {
+  render: (args) => <BannerDemo {...args} />,
+};
 
 /** Long count, to check the body wraps instead of pushing the button out. */
 export const LongCount: Story = {

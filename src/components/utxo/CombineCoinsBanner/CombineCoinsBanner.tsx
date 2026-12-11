@@ -67,12 +67,12 @@ export const CombineCoinsBanner: React.FC<CombineCoinsBannerProps> = ({
         <TouchableOpacity
           onPress={onInfoPress}
           activeOpacity={0.6}
-          hitSlop={8}
+          hitSlop={14}
           disabled={!onInfoPress}
           accessibilityRole="button"
           accessibilityLabel="How coins work"
         >
-          <Info size={16} color={typography.t600} />
+          <Info size={16} color={typography.t900} />
         </TouchableOpacity>
       </View>
       <Text
