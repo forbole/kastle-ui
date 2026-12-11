@@ -17,7 +17,9 @@ import {
   border,
   borderRadius,
   borderWidth,
+  fontSize,
   info,
+  shadows,
   spacing,
   textStyles,
   typography,
@@ -156,7 +158,7 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
                     <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.tableLabelText]}>
                       {row.label}
                     </Text>
-                    {row.info ? <Info size={16} color={typography.t600} /> : null}
+                    {row.info ? <Info size={16} color={typography.t900} /> : null}
                   </View>
                   <View style={styles.tableValue}>
                     <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.tableValueText]}>
@@ -174,7 +176,7 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
 
             {/* Raw Details */}
             {rawDetails ? (
-              <View style={styles.rawDetailsWrapper}>
+              <View>
                 <TouchableOpacity
                   style={styles.rawDetailsAccordion}
                   onPress={() => setRawExpanded((prev) => !prev)}
@@ -191,7 +193,7 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
                 </TouchableOpacity>
                 {rawExpanded ? (
                   <View style={styles.rawDetailsBody}>
-                    <Text style={styles.rawDetailsText}>{rawDetails}</Text>
+                    <Text allowFontScaling={false} style={styles.rawDetailsText}>{rawDetails}</Text>
                   </View>
                 ) : null}
               </View>
@@ -233,11 +235,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: borderWidth.bw1,
     borderRightWidth: borderWidth.bw1,
     borderColor: border.b300,
-    shadowColor: "#262626",
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 10,
+    ...shadows.hard4,
     paddingHorizontal: spacing.s2,
     paddingTop: spacing.s2,
   },
@@ -267,7 +265,7 @@ const styles = StyleSheet.create({
   },
   headerMeta: {
     flex: 1,
-    gap: 2,
+    gap: spacing.s0_5,
   },
   title: {
     color: typography.t900,
@@ -359,9 +357,6 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
-  rawDetailsWrapper: {
-    marginTop: spacing.s1,
-  },
   rawDetailsAccordion: {
     flexDirection: "row",
     alignItems: "center",
@@ -381,7 +376,7 @@ const styles = StyleSheet.create({
   },
   rawDetailsText: {
     color: typography.t600,
-    fontSize: 12,
+    fontSize: fontSize.xs,
     fontFamily: "monospace",
     lineHeight: 18,
   },

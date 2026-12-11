@@ -45,11 +45,6 @@ export const Default: Story = {
   render: (args) => <SheetDemo {...args} />,
 };
 
-export const UtxoModeOn: Story = {
-  render: (args) => <SheetDemo {...args} />,
-  args: { isUtxoModeEnabled: true },
-};
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
