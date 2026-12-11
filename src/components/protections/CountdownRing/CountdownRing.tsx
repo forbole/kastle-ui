@@ -27,6 +27,18 @@ export interface CountdownRingProps {
  */
 const RING_THICKNESS = 13;
 
+/**
+ * Label row is ≥12pt tall (the ⓘ icon; the XS text is auto line height) and
+ * ≥16pt wide (gap 4 + ⓘ 12). 16 each side guarantees ≥44×44 whatever the font
+ * or label. Nothing else in the ring is tappable, so it can grow every way.
+ */
+const LABEL_HIT_SLOP = {
+  top: spacing.s4,
+  bottom: spacing.s4,
+  left: spacing.s4,
+  right: spacing.s4,
+};
+
 export const CountdownRing: React.FC<CountdownRingProps> = ({
   time,
   label,
@@ -54,7 +66,11 @@ export const CountdownRing: React.FC<CountdownRingProps> = ({
       <View style={styles.content}>
         {/* The whole label is the tap target, not just the ⓘ */}
         {onPressInfo && label ? (
-          <TouchableOpacity onPress={onPressInfo} hitSlop={8} activeOpacity={0.7}>
+          <TouchableOpacity
+            onPress={onPressInfo}
+            hitSlop={LABEL_HIT_SLOP}
+            activeOpacity={0.7}
+          >
             {labelRow}
           </TouchableOpacity>
         ) : (

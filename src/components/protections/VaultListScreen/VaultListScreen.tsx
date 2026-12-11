@@ -16,6 +16,14 @@ import {
 const CARD_HEIGHT = 222;
 const SKELETON_COUNT = 4;
 
+/** 20pt eye icon + 12 each side = 44×44 tap target; the drawn row is unchanged. */
+const EYE_HIT_SLOP = {
+  top: spacing.s3,
+  bottom: spacing.s3,
+  left: spacing.s3,
+  right: spacing.s3,
+};
+
 export interface VaultListScreenProps {
   /** Vault cards to render in the 2-column grid (newest first). */
   vaults: VaultCardProps[];
@@ -73,7 +81,7 @@ export const VaultListScreen: React.FC<VaultListScreenProps> = ({
           <Text allowFontScaling={false} style={styles.balanceLabel}>
             {totalLabel}
           </Text>
-          <TouchableOpacity onPress={toggleBalance} hitSlop={8}>
+          <TouchableOpacity onPress={toggleBalance} hitSlop={EYE_HIT_SLOP}>
             {hidden ? (
               <Eye size={20} color={colors.textSecondary} strokeWidth={2} />
             ) : (

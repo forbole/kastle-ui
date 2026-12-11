@@ -38,6 +38,40 @@ export interface DetailTableProps {
   rows: DetailTableRow[];
 }
 
+/*
+ * Address-row tap targets. Rows are 50 high with 14 padding and a 21-high
+ * content line, so ±12 / ±14 vertical slop stays inside the row (no bleed into
+ * the neighbouring row's targets). Horizontally the three zones share the row,
+ * so each side is budgeted against the gap it grows into:
+ *
+ *   layout: | pad 16 | label ⓘ | gap 16 | value copy | gap 8 | ↗ | pad 16 |
+ *   slop:     ←16 label      8→  ←8 copy            0→  ←8 ext      16→
+ *
+ * label.right + copy.left = 16 = row gap, copy.right + ext.left = 8 =
+ * valueLine gap: the zones meet edge to edge, never overlap. The card clips
+ * (overflow: hidden), so ext.right stops at the row's padding edge — which
+ * caps the external link at 8 + 16 + 16 = 40 wide (44 high). Reaching 44 wide
+ * needs a layout or clipping change, not slop.
+ */
+const LABEL_HIT_SLOP = {
+  top: spacing.s3,
+  bottom: spacing.s3,
+  left: spacing.s4,
+  right: spacing.s2,
+};
+const COPY_HIT_SLOP = {
+  top: spacing.s3,
+  bottom: spacing.s3,
+  left: spacing.s2,
+  right: spacing.s0,
+};
+const EXTERNAL_HIT_SLOP = {
+  top: spacing.s3_5,
+  bottom: spacing.s3_5,
+  left: spacing.s2,
+  right: spacing.s4,
+};
+
 /**
  * The vault/quote detail table (Figma "Table Component" — vault details
  * 12802:620022, create-vault confirm 12757:476249).
@@ -81,7 +115,7 @@ export const DetailTable: React.FC<DetailTableProps> = ({ rows }) => (
         <TouchableOpacity
           style={styles.labelWrap}
           onPress={row.onPressInfo}
-          hitSlop={8}
+          hitSlop={LABEL_HIT_SLOP}
           activeOpacity={0.7}
         >
           {labelContent}
@@ -114,7 +148,7 @@ export const DetailTable: React.FC<DetailTableProps> = ({ rows }) => (
         <TouchableOpacity
           style={styles.valueCopyTap}
           onPress={row.onPressCopy}
-          hitSlop={4}
+          hitSlop={COPY_HIT_SLOP}
           activeOpacity={0.7}
         >
           {valueText}
@@ -133,7 +167,10 @@ export const DetailTable: React.FC<DetailTableProps> = ({ rows }) => (
               {valueAndCopy}
               {/* Open on-chain — its own tap target, separate from copy */}
               {row.onPressExternal ? (
-                <TouchableOpacity onPress={row.onPressExternal} hitSlop={8}>
+                <TouchableOpacity
+                  onPress={row.onPressExternal}
+                  hitSlop={EXTERNAL_HIT_SLOP}
+                >
                   <ExternalLink
                     size={16}
                     color={colors.textSecondary}
