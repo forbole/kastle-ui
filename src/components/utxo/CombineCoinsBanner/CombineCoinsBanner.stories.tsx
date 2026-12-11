@@ -55,6 +55,7 @@ export const Finished: Story = {
     title: "Send fees lowered",
     body: "48 UTXOs combined into 1",
     isFinished: true,
+    onClose: () => {},
     onInfoPress: undefined,
   },
 };

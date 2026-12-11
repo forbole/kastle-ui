@@ -93,7 +93,9 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
   onConfirm,
 }) => {
   const [rawExpanded, setRawExpanded] = useState(false);
-  const [activeInfoRow, setActiveInfoRow] = useState<CombineReviewRow | null>(null);
+  const [activeInfoRow, setActiveInfoRow] = useState<CombineReviewRow | null>(
+    null,
+  );
   const swipeRef = useRef<SwipeToConfirmRef>(null);
 
   useEffect(() => {
@@ -101,7 +103,11 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
   }, [isOpen]);
 
   return (
-    <ActionSheet isOpen={isOpen} onClose={onClose} closeOnBackdropPress={!isConfirming}>
+    <ActionSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      closeOnBackdropPress={!isConfirming}
+    >
       <View style={styles.container}>
         <View style={styles.handlebarWrapper}>
           <View style={styles.handlebar} />
@@ -111,10 +117,16 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
         <View style={styles.header}>
           <AssetImage variant="single" image={tokenImage} size={spacing.s10} />
           <View style={styles.headerMeta}>
-            <Text allowFontScaling={false} style={[textStyles.bodySemiboldLG, styles.title]}>
+            <Text
+              allowFontScaling={false}
+              style={[textStyles.bodySemiboldLG, styles.title]}
+            >
               {title}
             </Text>
-            <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.subtitle]}>
+            <Text
+              allowFontScaling={false}
+              style={[textStyles.bodyNormalSM, styles.subtitle]}
+            >
               {subtitle}
             </Text>
           </View>
@@ -130,16 +142,25 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
             {/* Destination */}
             <View style={styles.card}>
               <View style={styles.destinationHeader}>
-                <Text allowFontScaling={false} style={[textStyles.bodySemiboldSM, styles.cardTitle]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[textStyles.bodySemiboldSM, styles.cardTitle]}
+                >
                   {destinationLabel}
                 </Text>
                 <View style={styles.networkBadge}>
-                  <Text allowFontScaling={false} style={[textStyles.bodyNormalXS, styles.networkBadgeText]}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[textStyles.bodyNormalXS, styles.networkBadgeText]}
+                  >
                     {networkBadge}
                   </Text>
                 </View>
               </View>
-              <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.address]}>
+              <Text
+                allowFontScaling={false}
+                style={[textStyles.bodyNormalSM, styles.address]}
+              >
                 {destinationAddress}
               </Text>
             </View>
@@ -149,23 +170,40 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
               {rows.map((row, index) => (
                 <TouchableOpacity
                   key={row.label}
-                  style={[styles.tableRow, index < rows.length - 1 && styles.tableRowBorder]}
+                  style={[
+                    styles.tableRow,
+                    index < rows.length - 1 && styles.tableRowBorder,
+                  ]}
                   onPress={row.info ? () => setActiveInfoRow(row) : undefined}
                   activeOpacity={row.info ? 0.6 : 1}
                   disabled={!row.info}
                 >
                   <View style={styles.tableLabel}>
-                    <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.tableLabelText]}>
+                    <Text
+                      allowFontScaling={false}
+                      style={[textStyles.bodyNormalSM, styles.tableLabelText]}
+                    >
                       {row.label}
                     </Text>
-                    {row.info ? <Info size={16} color={typography.t900} /> : null}
+                    {row.info ? (
+                      <Info size={16} color={typography.t900} />
+                    ) : null}
                   </View>
                   <View style={styles.tableValue}>
-                    <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.tableValueText]}>
+                    <Text
+                      allowFontScaling={false}
+                      style={[textStyles.bodyNormalSM, styles.tableValueText]}
+                    >
                       {row.value}
                     </Text>
                     {row.subValue ? (
-                      <Text allowFontScaling={false} style={[textStyles.bodyNormalXS, styles.tableSubValueText]}>
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          textStyles.bodyNormalXS,
+                          styles.tableSubValueText,
+                        ]}
+                      >
                         {row.subValue}
                       </Text>
                     ) : null}
@@ -182,7 +220,10 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
                   onPress={() => setRawExpanded((prev) => !prev)}
                   activeOpacity={0.7}
                 >
-                  <Text allowFontScaling={false} style={[textStyles.bodySemiboldSM, styles.rawDetailsLabel]}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[textStyles.bodySemiboldSM, styles.rawDetailsLabel]}
+                  >
                     Raw Details
                   </Text>
                   {rawExpanded ? (
@@ -193,7 +234,12 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
                 </TouchableOpacity>
                 {rawExpanded ? (
                   <View style={styles.rawDetailsBody}>
-                    <Text allowFontScaling={false} style={styles.rawDetailsText}>{rawDetails}</Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={styles.rawDetailsText}
+                    >
+                      {rawDetails}
+                    </Text>
                   </View>
                 ) : null}
               </View>

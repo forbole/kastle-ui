@@ -23,11 +23,10 @@ export interface CombineCoinsBannerProps {
   body: string;
   /** Button label (ignored when `isFinished`: the button is a ✕ icon). */
   combineLabel?: string;
-  /**
-   * Tap on the button, or on the ✕ in the finish state: one callback serves
-   * both, the parent decides what it does.
-   */
+  /** Tap on the Combine button (not shown in the finish state). */
   onCombine?: () => void;
+  /** Tap on the ✕ in the finish state (`isFinished`). */
+  onClose?: () => void;
   /**
    * Tap on the ⓘ next to the title (parent opens HowCoinsWorkSheet). The ⓘ only
    * renders when this is passed; leave it out for the finish state.
@@ -39,11 +38,7 @@ export interface CombineCoinsBannerProps {
    * own; the default is a neutral Lucide placeholder.
    */
   illustration?: React.ReactNode;
-  /**
-   * Finish state: the text button becomes an icon-only ✕ (accessibility label
-   * "Close"). Nicole's change on top of the design, which shows a "Close" text
-   * button.
-   */
+  /** Finish state: icon-only ✕ (label "Close") instead of the Combine button. */
   isFinished?: boolean;
 }
 
@@ -62,6 +57,7 @@ export const CombineCoinsBanner: React.FC<CombineCoinsBannerProps> = ({
   body,
   combineLabel = "Combine",
   onCombine,
+  onClose,
   onInfoPress,
   illustration,
   isFinished = false,
@@ -73,11 +69,7 @@ export const CombineCoinsBanner: React.FC<CombineCoinsBannerProps> = ({
 
     <View style={styles.copy}>
       <View style={styles.titleRow}>
-        <Text
-          allowFontScaling={false}
-          style={styles.title}
-          numberOfLines={1}
-        >
+        <Text allowFontScaling={false} style={styles.title} numberOfLines={1}>
           {title}
         </Text>
         {onInfoPress ? (
@@ -103,7 +95,7 @@ export const CombineCoinsBanner: React.FC<CombineCoinsBannerProps> = ({
 
     {isFinished ? (
       <TouchableOpacity
-        onPress={onCombine}
+        onPress={onClose}
         activeOpacity={0.6}
         // 40 box + 2 slop each side = 44×44 hit area
         hitSlop={2}
