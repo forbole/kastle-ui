@@ -40,7 +40,10 @@ export interface UtxoCoinRowProps {
   date: string;
   /** Badge next to the date. Omit for no badge. */
   status?: UtxoCoinStatus;
-  /** Token logo, selectable variant only. */
+  /**
+   * Token logo. Always shown in the selectable variant; in the plain variant
+   * only when passed (the single-coin Home tab card has it, the flat list rows don't).
+   */
   tokenImage?: ImageSourcePropType;
   /** Selectable variant: checkbox state. The parent owns it. */
   isSelected?: boolean;
@@ -98,7 +101,9 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
 
   const content = (
     <>
-      {isSelectable ? <AssetImage variant="single" image={tokenImage} size={40} /> : null}
+      {isSelectable || tokenImage ? (
+        <AssetImage variant="single" image={tokenImage} size={40} />
+      ) : null}
       <View style={styles.left}>
         <Text
           allowFontScaling={false}

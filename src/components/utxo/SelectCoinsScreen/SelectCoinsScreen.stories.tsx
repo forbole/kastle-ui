@@ -56,7 +56,7 @@ const fmt = (n: number) =>
 const isAvailable = (c: DemoCoin) => c.status === undefined || c.status === "available";
 
 /**
- * Stateful wrapper: the parent owns selection + expansion and derives the
+ * Stateful wrapper: the parent owns selection and derives the
  * counts, labels and the Review state, like the real app will.
  */
 const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
