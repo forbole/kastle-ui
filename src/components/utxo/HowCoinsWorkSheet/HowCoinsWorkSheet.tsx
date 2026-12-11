@@ -1,5 +1,11 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { X } from "lucide-react-native";
 import { ActionSheet } from "../../ActionSheet";
 import { Button } from "../../Button";
@@ -67,7 +73,10 @@ export const HowCoinsWorkSheet: React.FC<HowCoinsWorkSheetProps> = ({
       {/* Pinned header */}
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Text allowFontScaling={false} style={[textStyles.bodySemiboldLG, styles.title]}>
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodySemiboldLG, styles.title]}
+          >
             What is a UTXO?
           </Text>
           <TouchableOpacity
@@ -89,8 +98,13 @@ export const HowCoinsWorkSheet: React.FC<HowCoinsWorkSheetProps> = ({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text allowFontScaling={false} style={[textStyles.bodyNormalMD, styles.body]}>
-          {"A UTXO is one spendable piece of KAS. Your balance is the total of all your UTXOs.\n\nIt works like cash. Say your wallet only has a $100 note and you need to pay $70. A note is spent whole, so you hand over $100 and get $30 back."}
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodyNormalMD, styles.body]}
+        >
+          {
+            "A UTXO is one spendable piece of KAS. Your balance is the total of all your UTXOs.\n\nIt works like cash. Say your wallet only has a $100 note and you need to pay $70. A note is spent whole, so you hand over $100 and get $30 back."
+          }
         </Text>
 
         <View style={styles.diagram}>
@@ -105,10 +119,16 @@ export const HowCoinsWorkSheet: React.FC<HowCoinsWorkSheetProps> = ({
               </Text>
             ) : (
               <View key={index} style={styles.diagramCard}>
-                <Text allowFontScaling={false} style={[textStyles.bodyNormalSM, styles.diagramLabel]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[textStyles.bodyNormalSM, styles.diagramLabel]}
+                >
                   {item.label}
                 </Text>
-                <Text allowFontScaling={false} style={[textStyles.bodySemiboldMD, styles.diagramValue]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[textStyles.bodySemiboldMD, styles.diagramValue]}
+                >
                   {item.value}
                 </Text>
               </View>
@@ -116,14 +136,24 @@ export const HowCoinsWorkSheet: React.FC<HowCoinsWorkSheetProps> = ({
           )}
         </View>
 
-        <Text allowFontScaling={false} style={[textStyles.bodyNormalMD, styles.body]}>
-          {"KAS works the same way. A payment spends whole UTXOs, and the change comes back to your wallet as a new UTXO.\n\n"}
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodyNormalMD, styles.body]}
+        >
+          {
+            "KAS works the same way. A payment spends whole UTXOs, and the change comes back to your wallet as a new UTXO.\n\n"
+          }
           <Text style={styles.emphasis}>{"Why combine small UTXOs?\n"}</Text>
-          {"A large send that uses many small UTXOs pays a higher network fee. Combining them into 1 UTXO makes sends cheaper. Combining is a transaction to yourself: you only pay a small network fee."}
+          {
+            "A large send that uses many small UTXOs pays a higher network fee. Combining them into 1 UTXO makes sends cheaper. Combining is a transaction to yourself: you only pay a small network fee."
+          }
         </Text>
 
         <View style={styles.modeRow}>
-          <Text allowFontScaling={false} style={[textStyles.bodySemiboldMD, styles.modeLabel]}>
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodySemiboldMD, styles.modeLabel]}
+          >
             UTXO mode
           </Text>
           <Switch

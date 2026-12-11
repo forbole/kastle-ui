@@ -2,15 +2,31 @@ import React, { useState } from "react";
 import { StyleSheet, TouchableOpacity, Text, View } from "react-native";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { HowCoinsWorkSheet } from "./HowCoinsWorkSheet";
-import { background, borderRadius, primary, spacing, textStyles, typography } from "../../../config/theme";
+import {
+  background,
+  borderRadius,
+  primary,
+  spacing,
+  textStyles,
+  typography,
+} from "../../../config/theme";
 
 const SheetDemo = (args: React.ComponentProps<typeof HowCoinsWorkSheet>) => {
   const [isOpen, setIsOpen] = useState(true);
-  const [isUtxoModeEnabled, setIsUtxoModeEnabled] = useState(args.isUtxoModeEnabled ?? false);
+  const [isUtxoModeEnabled, setIsUtxoModeEnabled] = useState(
+    args.isUtxoModeEnabled ?? false,
+  );
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.trigger} onPress={() => setIsOpen(true)} activeOpacity={0.7}>
-        <Text allowFontScaling={false} style={[textStyles.bodySemiboldMD, styles.triggerText]}>
+      <TouchableOpacity
+        style={styles.trigger}
+        onPress={() => setIsOpen(true)}
+        activeOpacity={0.7}
+      >
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodySemiboldMD, styles.triggerText]}
+        >
           Open sheet
         </Text>
       </TouchableOpacity>

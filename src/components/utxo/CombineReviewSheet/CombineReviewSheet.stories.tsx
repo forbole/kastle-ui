@@ -60,12 +60,23 @@ const SheetDemo = (args: React.ComponentProps<typeof CombineReviewSheet>) => {
   const [isOpen, setIsOpen] = useState(true);
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.trigger} onPress={() => setIsOpen(true)} activeOpacity={0.7}>
-        <Text allowFontScaling={false} style={[textStyles.bodySemiboldMD, styles.triggerText]}>
+      <TouchableOpacity
+        style={styles.trigger}
+        onPress={() => setIsOpen(true)}
+        activeOpacity={0.7}
+      >
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodySemiboldMD, styles.triggerText]}
+        >
           Open sheet
         </Text>
       </TouchableOpacity>
-      <CombineReviewSheet {...args} isOpen={isOpen} onClose={() => setIsOpen(false)} />
+      <CombineReviewSheet
+        {...args}
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+      />
     </View>
   );
 };
@@ -97,9 +108,19 @@ export const Simple: Story = {
     subtitle: "48 small UTXOs into 1",
     rows: [
       { label: "Amount", value: "31.20 KAS" },
-      { label: "UTXOs in wallet", value: "53 → 6", subValue: "47 fewer after this", info: INFO.utxos },
+      {
+        label: "UTXOs in wallet",
+        value: "53 → 6",
+        subValue: "47 fewer after this",
+        info: INFO.utxos,
+      },
       { label: "Est. Fee", value: "0.00062 KAS", info: INFO.fee },
-      { label: "Change to your balance", value: "-0.00062 KAS", subValue: "≈ $0.00 USD", info: INFO.change },
+      {
+        label: "Change to your balance",
+        value: "-0.00062 KAS",
+        subValue: "≈ $0.00 USD",
+        info: INFO.change,
+      },
     ],
   },
 };
@@ -112,9 +133,19 @@ export const Advanced: Story = {
     subtitle: "3 UTXOs into 1",
     rows: [
       { label: "Amount", value: "12,482.39 KAS" },
-      { label: "UTXOs in wallet", value: "53 → 51", subValue: "2 fewer after this", info: INFO.utxos },
+      {
+        label: "UTXOs in wallet",
+        value: "53 → 51",
+        subValue: "2 fewer after this",
+        info: INFO.utxos,
+      },
       { label: "Est. Fee", value: "0.00023 KAS", info: INFO.fee },
-      { label: "Change to your balance", value: "-0.00023 KAS", subValue: "≈ $0.00 USD", info: INFO.change },
+      {
+        label: "Change to your balance",
+        value: "-0.00023 KAS",
+        subValue: "≈ $0.00 USD",
+        info: INFO.change,
+      },
     ],
   },
 };
