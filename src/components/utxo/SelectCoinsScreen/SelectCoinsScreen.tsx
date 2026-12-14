@@ -21,6 +21,7 @@ import {
 } from "../../../config/theme";
 import { Button } from "../../Button";
 import { UtxoCheckbox, UtxoCoinRow, UtxoCoinStatus } from "../UtxoCoinRow";
+import { DEFAULT_UTXO_SORT, sortUtxos } from "../utxoSort";
 
 /** Review needs at least this many coins selected. */
 const MIN_SELECTED_COINS = 2;
@@ -29,8 +30,12 @@ export interface SelectCoinItem {
   id: string;
   /** e.g. "1.32 KAS" */
   amount: string;
+  /** Amount in KAS, used to sort Smallest / Largest. */
+  amountValue: number;
   /** e.g. "Dec 2" */
   date: string;
+  /** Sortable date, higher = newer, used to sort Newest / Oldest. */
+  dateValue: number;
   status?: UtxoCoinStatus;
   isSelected: boolean;
   /** Coin is not Available: dims the checkbox, blocks toggling. */
@@ -67,6 +72,12 @@ export interface SelectCoinsScreenProps {
   selectedTotalLabel: string;
   /** Hint shown in place of the total while fewer than 2 are selected. Default "Select at least 2 UTXOs". */
   minSelectionHint?: string;
+  /**
+   * Display order inside each address group: "newest" (default), "oldest",
+   * "smallest" or "largest". Same ids as UtxoSortSheet; pass the id it has
+   * ticked. Any range selection the parent builds must follow this order.
+   */
+  sort?: string;
   onOpenSelectByAmount?: () => void;
   onOpenSort?: () => void;
   onToggleAll?: () => void;
@@ -84,6 +95,7 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   selectedLabel,
   selectedTotalLabel,
   minSelectionHint = "Select at least 2 UTXOs",
+  sort = DEFAULT_UTXO_SORT,
   onOpenSelectByAmount,
   onOpenSort,
   onToggleAll,
@@ -183,7 +195,7 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
                 </TouchableOpacity>
               </View>
             </View>
-            {group.coins.map((coin) => (
+            {sortUtxos(group.coins, sort).map((coin) => (
               <UtxoCoinRow
                 key={coin.id}
                 variant="selectable"
