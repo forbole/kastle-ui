@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, StyleSheet, useWindowDimensions } from "react-native";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { UtxoModeIntroScreen } from "./UtxoModeIntroScreen";
+import { HowCoinsWorkSheet } from "../HowCoinsWorkSheet";
 import { background } from "../../../config/theme";
 
 const meta: Meta<typeof UtxoModeIntroScreen> = {
@@ -32,12 +33,28 @@ const meta: Meta<typeof UtxoModeIntroScreen> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Copy from Figma ("9 Intro — once after turning on"). */
+/** Keeps the explainer open state so the link opens the sheet. */
+const IntroDemo = (args: React.ComponentProps<typeof UtxoModeIntroScreen>) => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <UtxoModeIntroScreen {...args} onWhatIsUtxo={() => setIsOpen(true)} />
+      <HowCoinsWorkSheet
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        onPrimaryPress={() => setIsOpen(false)}
+      />
+    </>
+  );
+};
+
+/** Copy from the design. Tap "What is a UTXO?" to open the explainer sheet. */
 export const Default: Story = {
   args: {
     title: "UTXO mode is on",
     body: "Your KAS now shows as UTXOs in a new UTXO tab on Home. Combine small ones and pick which to use.",
   },
+  render: (args) => <IntroDemo {...args} />,
 };
 
 const styles = StyleSheet.create({

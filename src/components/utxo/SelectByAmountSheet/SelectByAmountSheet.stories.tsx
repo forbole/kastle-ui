@@ -66,19 +66,22 @@ const meta: Meta<typeof SelectByAmountSheet> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Nothing typed yet: no preview, Confirm disabled. */
+/**
+ * Amount entered: the preview line is given by the parent (48 coins below
+ * 100 KAS add up to 31.20 KAS), Confirm enabled.
+ */
 export const Default: Story = {
-  render: () => <Demo initialAmount="" isConfirmDisabled />,
-};
-
-/** Amount entered: parent-computed preview, Confirm enabled. */
-export const Filled: Story = {
   render: () => (
     <Demo
       initialAmount="100"
       previewLabel="48 of 50 available UTXOs · 31.20 KAS"
     />
   ),
+};
+
+/** Nothing typed yet: no preview, Confirm disabled. */
+export const Empty: Story = {
+  render: () => <Demo initialAmount="" isConfirmDisabled />,
 };
 
 /** Amount entered but no coin is smaller: preview shows 0, Confirm disabled. */
