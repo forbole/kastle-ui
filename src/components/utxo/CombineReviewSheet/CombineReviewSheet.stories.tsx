@@ -150,6 +150,15 @@ export const Advanced: Story = {
   },
 };
 
+/**
+ * Selected coins belong to 3 addresses: the note "Combining links these
+ * addresses publicly." shows above the rows. Every other story has no note.
+ */
+export const MultipleAddresses: Story = {
+  ...Advanced,
+  args: { ...Advanced.args, addressCount: 3 },
+};
+
 /** Swipe done, waiting for the network: the swipe control shows its spinner. */
 export const Confirming: Story = {
   ...Simple,

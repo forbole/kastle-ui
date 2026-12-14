@@ -58,6 +58,11 @@ export interface CombineReviewSheetProps {
   destinationAddress: string;
   /** Summary rows (amount, UTXOs in wallet, fee, change), rendered in order. */
   rows: CombineReviewRow[];
+  /**
+   * Pass the number of distinct addresses the selected UTXOs belong to; the
+   * note "Combining links these addresses publicly." shows when >= 2. Default 1 (no note).
+   */
+  addressCount?: number;
   /** Raw JSON shown in the expandable "Raw Details" section. Omit to hide it. */
   rawDetails?: string;
   /** Swipe label. */
@@ -87,6 +92,7 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
   networkBadge = "Kaspa",
   destinationAddress,
   rows,
+  addressCount = 1,
   rawDetails,
   swipeTitle = "Swipe to Combine",
   isConfirming = false,
@@ -164,6 +170,19 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
                 {destinationAddress}
               </Text>
             </View>
+
+            {/* Privacy note: only when the coins come from 2+ addresses */}
+            {addressCount >= 2 ? (
+              <View style={styles.addressNote}>
+                <Info size={16} color={typography.t600} />
+                <Text
+                  allowFontScaling={false}
+                  style={[textStyles.bodyNormalSM, styles.addressNoteText]}
+                >
+                  Combining links these addresses publicly.
+                </Text>
+              </View>
+            ) : null}
 
             {/* Rows */}
             <View style={styles.tableCard}>
@@ -362,6 +381,17 @@ const styles = StyleSheet.create({
   },
   networkBadgeText: {
     color: info.i800,
+  },
+
+  addressNote: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.s2,
+    paddingHorizontal: spacing.s1,
+  },
+  addressNoteText: {
+    flex: 1,
+    color: typography.t600,
   },
 
   tableCard: {
