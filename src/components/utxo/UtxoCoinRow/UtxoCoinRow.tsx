@@ -42,7 +42,8 @@ export interface UtxoCoinRowProps {
   status?: UtxoCoinStatus;
   /**
    * Token logo. Always shown in the selectable variant; in the plain variant
-   * only when passed.
+   * only when passed. Every Home UTXO row shows the Kaspa logo, so pass it for
+   * plain rows (UtxoTabList does by default).
    */
   tokenImage?: ImageSourcePropType;
   /** Selectable variant: checkbox state. The parent owns it. */
