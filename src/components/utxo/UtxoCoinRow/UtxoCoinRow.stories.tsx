@@ -38,6 +38,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     variant: "plain",
+    tokenImage: kaspaLogo,
     amount: "12.90 KAS",
     fiat: "≈ $2.58",
     date: "Dec 2",
@@ -50,24 +51,28 @@ export const Statuses: Story = {
   render: () => (
     <View>
       <UtxoCoinRow
+        tokenImage={kaspaLogo}
         amount="1.32 KAS"
         fiat="≈ $0.26"
         date="Dec 2"
         status="available"
       />
       <UtxoCoinRow
+        tokenImage={kaspaLogo}
         amount="12.90 KAS"
         fiat="≈ $2.58"
         date="Dec 2"
         status="pending"
       />
       <UtxoCoinRow
+        tokenImage={kaspaLogo}
         amount="1,250,000.00 KAS"
         fiat="≈ $250,000.00"
         date="Dec 1"
         status="maturing"
       />
       <UtxoCoinRow
+        tokenImage={kaspaLogo}
         amount="0.82 KAS"
         fiat="≈ $0.16"
         date="Nov 30"
