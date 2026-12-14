@@ -10,7 +10,7 @@ import {
   white,
 } from "../../../config/theme";
 import { UtxoCoinRow, UtxoCoinStatus } from "../UtxoCoinRow";
-import { DEFAULT_UTXO_SORT, sortUtxos } from "../utxoSort";
+import { DEFAULT_UTXO_SORT, sortUtxos, UtxoSortId } from "../utxoSort";
 
 export interface UtxoTabCoin {
   id: string;
@@ -48,7 +48,7 @@ export interface UtxoTabListProps {
    * Display order: "newest" (default), "oldest", "smallest" or "largest".
    * Same ids as UtxoSortSheet; pass the id the sheet has ticked.
    */
-  sort?: string;
+  sort?: UtxoSortId;
 }
 
 const KASPA_LOGO = require("../../../../assets/kaspa-logo.png");

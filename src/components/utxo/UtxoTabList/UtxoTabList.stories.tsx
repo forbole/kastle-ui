@@ -103,11 +103,6 @@ export const SortedSmallest: Story = {
   args: { ...Default.args, sort: "smallest" },
 };
 
-/** Largest sort. */
-export const SortedLargest: Story = {
-  args: { ...Default.args, sort: "largest" },
-};
-
 /** One UTXO: nothing to combine, so no banner. Same card. */
 export const SingleCoin: Story = {
   args: {

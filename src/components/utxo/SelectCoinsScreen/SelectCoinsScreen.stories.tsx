@@ -5,6 +5,7 @@ import { SelectCoinsScreen, SelectCoinsGroup } from "./SelectCoinsScreen";
 import { background } from "../../../config/theme";
 import type { UtxoCoinStatus } from "../UtxoCoinRow";
 import { UtxoSortSheet } from "../UtxoSortSheet";
+import type { UtxoSortId } from "../utxoSort";
 
 const kaspaLogo = require("../../../../assets/kaspa-logo.png");
 
@@ -105,17 +106,10 @@ const isAvailable = (c: DemoCoin) =>
 const Demo: React.FC<{
   initialSelected: string[];
   demoGroups?: DemoGroup[];
-  initialSort?: string;
-  initialSortOpen?: boolean;
-}> = ({
-  initialSelected,
-  demoGroups = DEMO_GROUPS,
-  initialSort = "newest",
-  initialSortOpen = false,
-}) => {
+}> = ({ initialSelected, demoGroups = DEMO_GROUPS }) => {
   const [selected, setSelected] = useState<string[]>(initialSelected);
-  const [sort, setSort] = useState(initialSort);
-  const [isSortOpen, setIsSortOpen] = useState(initialSortOpen);
+  const [sort, setSort] = useState<UtxoSortId>("newest");
+  const [isSortOpen, setIsSortOpen] = useState(false);
 
   const allCoins = demoGroups.flatMap((g) => g.coins);
   const available = allCoins.filter(isAvailable);
@@ -187,7 +181,7 @@ const Demo: React.FC<{
         isOpen={isSortOpen}
         onClose={() => setIsSortOpen(false)}
         selectedId={sort}
-        onSelect={setSort}
+        onSelect={(id) => setSort(id as UtxoSortId)}
       />
     </>
   );
@@ -213,7 +207,10 @@ const meta: Meta<typeof SelectCoinsScreen> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Three coins selected: summary shows count + total, Review enabled. Fully interactive. */
+/**
+ * Three coins selected: summary shows count + total, Review enabled. Fully
+ * interactive. Sort opens the sort sheet; the ticked option matches the row order.
+ */
 export const Default: Story = {
   render: () => <Demo initialSelected={["c1", "c3", "c4"]} />,
 };
@@ -259,16 +256,6 @@ export const AllAvailableSelected: Story = {
       demoGroups={ALL_AVAILABLE_GROUPS}
       initialSelected={["c1", "c3", "c4", "c5", "c6"]}
     />
-  ),
-};
-
-/**
- * Sort is live: tap Sort, pick Smallest / Largest / Oldest / Newest and the
- * rows reorder inside each address group. The ticked chip is the order shown.
- */
-export const SortInteractive: Story = {
-  render: () => (
-    <Demo initialSelected={[]} initialSort="smallest" initialSortOpen />
   ),
 };
 
