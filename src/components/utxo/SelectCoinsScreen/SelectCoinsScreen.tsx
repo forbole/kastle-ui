@@ -23,6 +23,8 @@ import { Button } from "../../Button";
 import { UtxoCheckbox, UtxoCoinRow, UtxoCoinStatus } from "../UtxoCoinRow";
 import { DEFAULT_UTXO_SORT, sortUtxos, UtxoSortId } from "../utxoSort";
 
+const KASPA_LOGO = require("../../../../assets/kaspa-logo.png");
+
 /** Review needs at least this many coins selected. */
 const MIN_SELECTED_COINS = 2;
 
@@ -59,6 +61,7 @@ export interface SelectCoinsGroup {
  * status bar and safe area belong to kastle-mobile.
  */
 export interface SelectCoinsScreenProps {
+  /** Coin logo on every row. Defaults to the Kaspa logo. */
   tokenImage?: ImageSourcePropType;
   /** "Select all" row text, e.g. "Total: 50 UTXOs · 321,154.20 KAS" */
   selectAllLabel: string;
@@ -87,7 +90,7 @@ export interface SelectCoinsScreenProps {
 }
 
 export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
-  tokenImage,
+  tokenImage = KASPA_LOGO,
   selectAllLabel,
   isAllSelected,
   groups,
