@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ImageSourcePropType, StyleSheet, Text, View } from "react-native";
 import {
   border,
   borderRadius,
@@ -26,8 +26,8 @@ export interface UtxoTabCoin {
  * Content of the Home "UTXO" tab (below the tab bar). The Home header, balance
  * and tab bar are not part of this component.
  *
- * One layout: the coins are one flat card with dividers between rows (no token
- * logo, no count header). The optional `banner` sits above the card. With no
+ * One layout: the coins are one flat card with dividers between rows, each row
+ * with the coin logo on the left (no count header). The optional `banner` sits above the card. With no
  * coins the empty state shows instead (the banner is not rendered).
  */
 export interface UtxoTabListProps {
@@ -37,12 +37,20 @@ export interface UtxoTabListProps {
    * Pass only when the wallet has 2+ UTXOs (combinable); omit for 1.
    */
   banner?: React.ReactNode;
+  /** Coin logo on the left of every row. Defaults to the Kaspa logo. */
+  tokenImage?: ImageSourcePropType;
 }
+
+const KASPA_LOGO = require("../../../../assets/kaspa-logo.png");
 
 const EMPTY_TITLE = "No UTXOs yet";
 const EMPTY_DESCRIPTION = "Receive KAS to see your UTXOs here.";
 
-export const UtxoTabList: React.FC<UtxoTabListProps> = ({ coins, banner }) => {
+export const UtxoTabList: React.FC<UtxoTabListProps> = ({
+  coins,
+  banner,
+  tokenImage = KASPA_LOGO,
+}) => {
   if (coins.length === 0) {
     return (
       <View style={styles.empty}>
@@ -69,6 +77,7 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({ coins, banner }) => {
         {coins.map((coin, index) => (
           <View key={coin.id} style={index > 0 && styles.divider}>
             <UtxoCoinRow
+              tokenImage={tokenImage}
               amount={coin.amount}
               fiat={coin.fiat}
               date={coin.date}
