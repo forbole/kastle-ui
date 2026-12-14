@@ -15,7 +15,8 @@ const Demo: React.FC<{
   initialAmount: string;
   previewLabel?: string;
   isConfirmDisabled?: boolean;
-}> = ({ initialAmount, previewLabel, isConfirmDisabled }) => {
+  errorLabel?: string;
+}> = ({ initialAmount, previewLabel, isConfirmDisabled, errorLabel }) => {
   const [open, setOpen] = useState(true);
   const [amount, setAmount] = useState(initialAmount);
 
@@ -40,6 +41,7 @@ const Demo: React.FC<{
         onChangeAmount={setAmount}
         previewLabel={previewLabel}
         isConfirmDisabled={isConfirmDisabled}
+        errorLabel={errorLabel}
         onConfirm={() => setOpen(false)}
       />
     </View>
@@ -91,6 +93,20 @@ export const NoMatch: Story = {
       initialAmount="0.01"
       previewLabel="0 of 50 available UTXOs · 0.00 KAS"
       isConfirmDisabled
+    />
+  ),
+};
+
+/**
+ * Typed amount is above the available balance: error text under the field,
+ * red border, preview hidden, Confirm disabled. No Figma source for this state.
+ */
+export const ExceedsBalance: Story = {
+  render: () => (
+    <Demo
+      initialAmount="5000"
+      previewLabel="48 of 50 available UTXOs · 31.20 KAS"
+      errorLabel="Amount exceeds your available KAS"
     />
   ),
 };

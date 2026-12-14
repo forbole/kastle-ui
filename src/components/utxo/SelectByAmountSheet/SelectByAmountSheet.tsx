@@ -14,6 +14,7 @@ import {
   border,
   borderRadius,
   borderWidth,
+  error,
   fontFamilies,
   fontSize,
   fontWeight,
@@ -39,6 +40,12 @@ export interface SelectByAmountSheetProps {
   previewLabel?: string;
   /** Disables Confirm (empty amount, or no coin matches). */
   isConfirmDisabled?: boolean;
+  /**
+   * Pass when the typed amount is above the available balance; app computes it.
+   * Shown under the field in the error colour, the field border turns red, the
+   * preview line is hidden and Confirm is disabled.
+   */
+  errorLabel?: string;
   onConfirm?: () => void;
 }
 
@@ -50,6 +57,7 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
   unitLabel = "KAS",
   previewLabel,
   isConfirmDisabled = false,
+  errorLabel,
   onConfirm,
 }) => {
   const [focused, setFocused] = useState(false);
@@ -117,7 +125,13 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           Selects every available UTXO smaller than this amount.
         </Text>
 
-        <View style={[styles.field, focused && styles.fieldFocused]}>
+        <View
+          style={[
+            styles.field,
+            focused && styles.fieldFocused,
+            errorLabel ? styles.fieldInvalid : null,
+          ]}
+        >
           <TextInput
             style={styles.fieldInput}
             value={amount}
@@ -137,7 +151,15 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           </Text>
         </View>
 
-        {previewLabel ? (
+        {errorLabel ? (
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodyNormalSM, styles.errorText]}
+            accessibilityLiveRegion="polite"
+          >
+            {errorLabel}
+          </Text>
+        ) : previewLabel ? (
           <Text
             allowFontScaling={false}
             style={[textStyles.bodyNormalSM, styles.preview]}
@@ -151,7 +173,7 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           variant="solid"
           size="lg"
           label="Confirm"
-          disabled={isConfirmDisabled}
+          disabled={isConfirmDisabled || !!errorLabel}
           onPress={() => onConfirm?.()}
         />
       </View>
@@ -212,6 +234,13 @@ const styles = StyleSheet.create({
   },
   fieldFocused: {
     borderColor: indicator.indicatorPrimary,
+  },
+  // Same error border as Input (indicatorError); wins over focus.
+  fieldInvalid: {
+    borderColor: indicator.indicatorError,
+  },
+  errorText: {
+    color: error.e600, // same as Input's error text
   },
   fieldInput: {
     flex: 1,
