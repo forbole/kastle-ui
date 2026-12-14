@@ -63,10 +63,13 @@ const isAvailable = (c: DemoCoin) =>
  * Stateful wrapper: the parent owns selection and derives the
  * counts, labels and the Review state, like the real app will.
  */
-const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
+const Demo: React.FC<{
+  initialSelected: string[];
+  demoGroups?: DemoGroup[];
+}> = ({ initialSelected, demoGroups = DEMO_GROUPS }) => {
   const [selected, setSelected] = useState<string[]>(initialSelected);
 
-  const allCoins = DEMO_GROUPS.flatMap((g) => g.coins);
+  const allCoins = demoGroups.flatMap((g) => g.coins);
   const available = allCoins.filter(isAvailable);
 
   const setMany = (ids: string[], on: boolean) =>
@@ -79,7 +82,7 @@ const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
   const allSelected =
     available.length > 0 && available.every((c) => selected.includes(c.id));
 
-  const groups: SelectCoinsGroup[] = DEMO_GROUPS.map((g) => {
+  const groups: SelectCoinsGroup[] = demoGroups.map((g) => {
     const groupAvailable = g.coins.filter(isAvailable);
     return {
       id: g.id,
@@ -120,7 +123,7 @@ const Demo: React.FC<{ initialSelected: string[] }> = ({ initialSelected }) => {
         )
       }
       onToggleGroup={(id) => {
-        const ids = (DEMO_GROUPS.find((g) => g.id === id)?.coins ?? [])
+        const ids = (demoGroups.find((g) => g.id === id)?.coins ?? [])
           .filter(isAvailable)
           .map((c) => c.id);
         setMany(ids, !ids.every((i) => selected.includes(i)));
@@ -158,6 +161,32 @@ export const Default: Story = {
 /** One coin selected: hint replaces the total, Review disabled. Tap a second coin to enable it. */
 export const FewerThanTwo: Story = {
   render: () => <Demo initialSelected={["c1"]} />,
+};
+
+/**
+ * Every available coin is selected: Select all and the first group show checked,
+ * the Maturing coin stays unchecked and disabled, and the second group (only
+ * In use dust, 0.00 KAS) is disabled. Counts and totals follow the selection.
+ */
+const ALL_AVAILABLE_GROUPS: DemoGroup[] = [
+  DEMO_GROUPS[0],
+  {
+    id: "g2",
+    address: "kaspa:qp92m…8kd",
+    coins: [
+      { id: "c7", kas: 0.002, date: "Nov 27", status: "in-use" },
+      { id: "c8", kas: 0.001, date: "Nov 26", status: "in-use" },
+    ],
+  },
+];
+
+export const AllAvailableSelected: Story = {
+  render: () => (
+    <Demo
+      demoGroups={ALL_AVAILABLE_GROUPS}
+      initialSelected={["c1", "c3", "c4", "c5", "c6"]}
+    />
+  ),
 };
 
 /** Nothing selected yet. */
