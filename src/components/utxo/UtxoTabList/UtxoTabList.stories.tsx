@@ -1,16 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { UtxoTabList } from "./UtxoTabList";
-import {
-  background,
-  border,
-  borderRadius,
-  borderWidth,
-  spacing,
-  textStyles,
-  typography,
-} from "../../../config/theme";
+import { CombineCoinsBanner } from "../CombineCoinsBanner";
+import { HowCoinsWorkSheet } from "../HowCoinsWorkSheet";
+import { background, spacing } from "../../../config/theme";
 
 const meta: Meta<typeof UtxoTabList> = {
   title: "Home/Components/UtxoTabList",
@@ -31,22 +25,30 @@ const meta: Meta<typeof UtxoTabList> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Stand-in for the combine banner, which is a separate component built elsewhere. */
-const BannerPlaceholder: React.FC = () => (
-  <View style={styles.banner}>
-    <Text
-      allowFontScaling={false}
-      style={[textStyles.bodyNormalSM, styles.bannerText]}
-    >
-      Combine banner slot
-    </Text>
-  </View>
-);
+/** The real combine banner; tap its (i) to open the explainer sheet. */
+const BannerWithSheet: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <CombineCoinsBanner
+        title="Lower your send fees"
+        body="Combine 48 small UTXOs"
+        onCombine={() => {}}
+        onInfoPress={() => setIsOpen(true)}
+      />
+      <HowCoinsWorkSheet
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        onPrimaryPress={() => setIsOpen(false)}
+      />
+    </>
+  );
+};
 
 /** 2+ UTXOs: combine banner on top, coins in one flat card with dividers. */
 export const Default: Story = {
   args: {
-    banner: <BannerPlaceholder />,
+    banner: <BannerWithSheet />,
     coins: [
       {
         id: "1",
@@ -101,15 +103,5 @@ const styles = StyleSheet.create({
   decorator: {
     padding: spacing.s5,
     backgroundColor: background.bg0,
-  },
-  banner: {
-    padding: spacing.s5,
-    alignItems: "center",
-    borderWidth: borderWidth.bw1,
-    borderColor: border.b200,
-    borderRadius: borderRadius["2xl"],
-  },
-  bannerText: {
-    color: typography.t600,
   },
 });
