@@ -99,7 +99,8 @@ export const NoMatch: Story = {
 
 /**
  * Typed amount is above the available balance: error text under the field,
- * red border, preview hidden, Confirm disabled. No Figma source for this state.
+ * red border, preview hidden, Confirm disabled. Design shows an alert icon
+ * before the error text; this build shows text only.
  */
 export const ExceedsBalance: Story = {
   render: () => (
