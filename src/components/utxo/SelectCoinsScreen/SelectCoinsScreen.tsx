@@ -249,13 +249,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: background.bg0,
   },
+  // The list scrolls in its own area (flex 1, minHeight 0 so it can shrink on
+  // web); the footer is its sibling below, so it stays pinned. The parent must
+  // give the screen a bounded height (flex 1 inside the sheet or screen).
   scroll: {
     flex: 1,
+    minHeight: 0,
   },
   content: {
     paddingHorizontal: spacing.s5,
     gap: spacing.s2,
-    paddingBottom: spacing.s3,
+    // Last row ends clear of the footer's top border.
+    paddingBottom: spacing.s4,
   },
   tools: {
     flexDirection: "row",
