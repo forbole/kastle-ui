@@ -81,6 +81,21 @@ const DEMO_GROUPS: DemoGroup[] = [
         date: "Nov 26",
         dateValue: Date.UTC(2026, 10, 26),
       },
+      // Extra rows so the list is taller than the screen and scrolls under the footer.
+      { id: "c9", kas: 3.1, date: "Nov 25", dateValue: Date.UTC(2026, 10, 25) },
+      {
+        id: "c10",
+        kas: 9.9,
+        date: "Nov 24",
+        dateValue: Date.UTC(2026, 10, 24),
+      },
+      { id: "c11", kas: 27, date: "Nov 23", dateValue: Date.UTC(2026, 10, 23) },
+      {
+        id: "c12",
+        kas: 0.4,
+        date: "Nov 22",
+        dateValue: Date.UTC(2026, 10, 22),
+      },
     ],
   },
 ];
@@ -267,7 +282,8 @@ export const EmptySelection: Story = {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    minHeight: 800,
+    // Bounded height, like the real screen: the list scrolls, the footer stays.
+    height: 800,
     backgroundColor: background.bg0,
   },
 });
