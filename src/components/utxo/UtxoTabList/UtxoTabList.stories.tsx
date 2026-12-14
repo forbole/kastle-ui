@@ -54,28 +54,58 @@ export const Default: Story = {
       {
         id: "1",
         amount: "12.90 KAS",
+        amountValue: 12.9,
         fiat: "≈ $2.58",
         date: "Dec 2",
+        dateValue: Date.UTC(2026, 11, 2, 12),
         status: "pending",
       },
-      { id: "2", amount: "1.32 KAS", fiat: "≈ $0.26", date: "Dec 2" },
+      {
+        id: "2",
+        amount: "1.32 KAS",
+        amountValue: 1.32,
+        fiat: "≈ $0.26",
+        date: "Dec 2",
+        dateValue: Date.UTC(2026, 11, 2, 9),
+      },
       {
         id: "3",
         amount: "1,250,000.00 KAS",
+        amountValue: 1250000,
         fiat: "≈ $250,000.00",
         date: "Dec 1",
+        dateValue: Date.UTC(2026, 11, 1),
         status: "maturing",
       },
       {
         id: "4",
         amount: "3.50 KAS",
+        amountValue: 3.5,
         fiat: "≈ $0.70",
         date: "Dec 1",
+        dateValue: Date.UTC(2026, 11, 1),
         status: "in-use",
       },
-      { id: "5", amount: "0.82 KAS", fiat: "≈ $0.16", date: "Nov 30" },
+      {
+        id: "5",
+        amount: "0.82 KAS",
+        amountValue: 0.82,
+        fiat: "≈ $0.16",
+        date: "Nov 30",
+        dateValue: Date.UTC(2026, 10, 30),
+      },
     ],
   },
+};
+
+/** Same coins with the Smallest sort ticked in UtxoSortSheet: rows reorder by amount. */
+export const SortedSmallest: Story = {
+  args: { ...Default.args, sort: "smallest" },
+};
+
+/** Largest sort. */
+export const SortedLargest: Story = {
+  args: { ...Default.args, sort: "largest" },
 };
 
 /** One UTXO: nothing to combine, so no banner. Same card. */
@@ -85,8 +115,10 @@ export const SingleCoin: Story = {
       {
         id: "1",
         amount: "12.90 KAS",
+        amountValue: 12.9,
         fiat: "≈ $2.58",
         date: "Dec 2",
+        dateValue: Date.UTC(2026, 11, 2, 12),
         status: "pending",
       },
     ],

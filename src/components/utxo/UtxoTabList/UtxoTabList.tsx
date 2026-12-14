@@ -10,11 +10,16 @@ import {
   white,
 } from "../../../config/theme";
 import { UtxoCoinRow, UtxoCoinStatus } from "../UtxoCoinRow";
+import { DEFAULT_UTXO_SORT, sortUtxos } from "../utxoSort";
 
 export interface UtxoTabCoin {
   id: string;
   /** e.g. "12.90 KAS" */
   amount: string;
+  /** Amount in KAS, used to sort Smallest / Largest. */
+  amountValue: number;
+  /** Sortable date, higher = newer, used to sort Newest / Oldest. */
+  dateValue: number;
   /** e.g. "≈ $2.58" */
   fiat?: string;
   /** e.g. "Dec 2" */
@@ -39,6 +44,11 @@ export interface UtxoTabListProps {
   banner?: React.ReactNode;
   /** Coin logo on the left of every row. Defaults to the Kaspa logo. */
   tokenImage?: ImageSourcePropType;
+  /**
+   * Display order: "newest" (default), "oldest", "smallest" or "largest".
+   * Same ids as UtxoSortSheet; pass the id the sheet has ticked.
+   */
+  sort?: string;
 }
 
 const KASPA_LOGO = require("../../../../assets/kaspa-logo.png");
@@ -50,6 +60,7 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({
   coins,
   banner,
   tokenImage = KASPA_LOGO,
+  sort = DEFAULT_UTXO_SORT,
 }) => {
   if (coins.length === 0) {
     return (
@@ -74,7 +85,7 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({
     <View style={styles.container}>
       {banner}
       <View style={styles.card}>
-        {coins.map((coin, index) => (
+        {sortUtxos(coins, sort).map((coin, index) => (
           <View key={coin.id} style={index > 0 && styles.divider}>
             <UtxoCoinRow
               tokenImage={tokenImage}

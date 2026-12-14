@@ -4,6 +4,7 @@ import { View, StyleSheet } from "react-native";
 import { SelectCoinsScreen, SelectCoinsGroup } from "./SelectCoinsScreen";
 import { background } from "../../../config/theme";
 import type { UtxoCoinStatus } from "../UtxoCoinRow";
+import { UtxoSortSheet } from "../UtxoSortSheet";
 
 const kaspaLogo = require("../../../../assets/kaspa-logo.png");
 
@@ -11,6 +12,8 @@ interface DemoCoin {
   id: string;
   kas: number;
   date: string;
+  /** Sortable date, higher = newer. */
+  dateValue: number;
   status?: UtxoCoinStatus;
 }
 
@@ -27,20 +30,56 @@ const DEMO_GROUPS: DemoGroup[] = [
     id: "g1",
     address: "kaspa:qr34s…45f",
     coins: [
-      { id: "c1", kas: 1.32, date: "Dec 2" },
-      { id: "c2", kas: 1250, date: "Dec 1", status: "maturing" },
-      { id: "c3", kas: 0.82, date: "Nov 30" },
-      { id: "c4", kas: 12480.25, date: "Nov 30" },
-      { id: "c5", kas: 0.76, date: "Nov 29" },
-      { id: "c6", kas: 308642.75, date: "Nov 28" },
+      { id: "c1", kas: 1.32, date: "Dec 2", dateValue: Date.UTC(2026, 11, 2) },
+      {
+        id: "c2",
+        kas: 1250,
+        date: "Dec 1",
+        dateValue: Date.UTC(2026, 11, 1),
+        status: "maturing",
+      },
+      {
+        id: "c3",
+        kas: 0.82,
+        date: "Nov 30",
+        dateValue: Date.UTC(2026, 10, 30),
+      },
+      {
+        id: "c4",
+        kas: 12480.25,
+        date: "Nov 30",
+        dateValue: Date.UTC(2026, 10, 30),
+      },
+      {
+        id: "c5",
+        kas: 0.76,
+        date: "Nov 29",
+        dateValue: Date.UTC(2026, 10, 29),
+      },
+      {
+        id: "c6",
+        kas: 308642.75,
+        date: "Nov 28",
+        dateValue: Date.UTC(2026, 10, 28),
+      },
     ],
   },
   {
     id: "g2",
     address: "kaspa:qp92m…8kd",
     coins: [
-      { id: "c7", kas: 48.2, date: "Nov 27" },
-      { id: "c8", kas: 0.55, date: "Nov 26" },
+      {
+        id: "c7",
+        kas: 48.2,
+        date: "Nov 27",
+        dateValue: Date.UTC(2026, 10, 27),
+      },
+      {
+        id: "c8",
+        kas: 0.55,
+        date: "Nov 26",
+        dateValue: Date.UTC(2026, 10, 26),
+      },
     ],
   },
 ];
@@ -66,8 +105,17 @@ const isAvailable = (c: DemoCoin) =>
 const Demo: React.FC<{
   initialSelected: string[];
   demoGroups?: DemoGroup[];
-}> = ({ initialSelected, demoGroups = DEMO_GROUPS }) => {
+  initialSort?: string;
+  initialSortOpen?: boolean;
+}> = ({
+  initialSelected,
+  demoGroups = DEMO_GROUPS,
+  initialSort = "newest",
+  initialSortOpen = false,
+}) => {
   const [selected, setSelected] = useState<string[]>(initialSelected);
+  const [sort, setSort] = useState(initialSort);
+  const [isSortOpen, setIsSortOpen] = useState(initialSortOpen);
 
   const allCoins = demoGroups.flatMap((g) => g.coins);
   const available = allCoins.filter(isAvailable);
@@ -95,7 +143,9 @@ const Demo: React.FC<{
       coins: g.coins.map((c) => ({
         id: c.id,
         amount: `${fmt(c.kas)} KAS`,
+        amountValue: c.kas,
         date: c.date,
+        dateValue: c.dateValue,
         status: c.status,
         isSelected: selected.includes(c.id),
         isDisabled: !isAvailable(c),
@@ -108,28 +158,38 @@ const Demo: React.FC<{
   const total = selectedCoins.reduce((sum, c) => sum + c.kas, 0);
 
   return (
-    <SelectCoinsScreen
-      tokenImage={kaspaLogo}
-      selectAllLabel={`Total: ${allCoins.length} UTXOs · ${fmt(sumKas(allCoins))} KAS`}
-      isAllSelected={allSelected}
-      groups={groups}
-      selectedCount={count}
-      selectedLabel={`${count} UTXO${count === 1 ? "" : "s"} selected`}
-      selectedTotalLabel={`${fmt(total)} KAS · ≈ $${fmt(total * DEMO_FIAT_PER_KAS)}`}
-      onToggleAll={() =>
-        setMany(
-          available.map((c) => c.id),
-          !allSelected,
-        )
-      }
-      onToggleGroup={(id) => {
-        const ids = (demoGroups.find((g) => g.id === id)?.coins ?? [])
-          .filter(isAvailable)
-          .map((c) => c.id);
-        setMany(ids, !ids.every((i) => selected.includes(i)));
-      }}
-      onToggleCoin={(id) => setMany([id], !selected.includes(id))}
-    />
+    <>
+      <SelectCoinsScreen
+        tokenImage={kaspaLogo}
+        sort={sort}
+        onOpenSort={() => setIsSortOpen(true)}
+        selectAllLabel={`Total: ${allCoins.length} UTXOs · ${fmt(sumKas(allCoins))} KAS`}
+        isAllSelected={allSelected}
+        groups={groups}
+        selectedCount={count}
+        selectedLabel={`${count} UTXO${count === 1 ? "" : "s"} selected`}
+        selectedTotalLabel={`${fmt(total)} KAS · ≈ $${fmt(total * DEMO_FIAT_PER_KAS)}`}
+        onToggleAll={() =>
+          setMany(
+            available.map((c) => c.id),
+            !allSelected,
+          )
+        }
+        onToggleGroup={(id) => {
+          const ids = (demoGroups.find((g) => g.id === id)?.coins ?? [])
+            .filter(isAvailable)
+            .map((c) => c.id);
+          setMany(ids, !ids.every((i) => selected.includes(i)));
+        }}
+        onToggleCoin={(id) => setMany([id], !selected.includes(id))}
+      />
+      <UtxoSortSheet
+        isOpen={isSortOpen}
+        onClose={() => setIsSortOpen(false)}
+        selectedId={sort}
+        onSelect={setSort}
+      />
+    </>
   );
 };
 
@@ -170,8 +230,20 @@ const ALL_AVAILABLE_GROUPS: DemoGroup[] = [
     id: "g2",
     address: "kaspa:qp92m…8kd",
     coins: [
-      { id: "c7", kas: 0.002, date: "Nov 27", status: "in-use" },
-      { id: "c8", kas: 0.001, date: "Nov 26", status: "in-use" },
+      {
+        id: "c7",
+        kas: 0.002,
+        date: "Nov 27",
+        dateValue: Date.UTC(2026, 10, 27),
+        status: "in-use",
+      },
+      {
+        id: "c8",
+        kas: 0.001,
+        date: "Nov 26",
+        dateValue: Date.UTC(2026, 10, 26),
+        status: "in-use",
+      },
     ],
   },
 ];
@@ -187,6 +259,16 @@ export const AllAvailableSelected: Story = {
       demoGroups={ALL_AVAILABLE_GROUPS}
       initialSelected={["c1", "c3", "c4", "c5", "c6"]}
     />
+  ),
+};
+
+/**
+ * Sort is live: tap Sort, pick Smallest / Largest / Oldest / Newest and the
+ * rows reorder inside each address group. The ticked chip is the order shown.
+ */
+export const SortInteractive: Story = {
+  render: () => (
+    <Demo initialSelected={[]} initialSort="smallest" initialSortOpen />
   ),
 };
 
