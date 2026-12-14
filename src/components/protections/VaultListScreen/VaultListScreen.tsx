@@ -16,6 +16,20 @@ import {
 const CARD_HEIGHT = 222;
 const SKELETON_COUNT = 4;
 
+/**
+ * 20pt eye icon → 44×44 tap target; the drawn row is unchanged. The icon sits
+ * 8.5pt below this screen's top edge (8 balance pad + 0.5 centring in the 21pt
+ * label row), and in the app the screen is the first child of a ScrollView
+ * with no top padding, which drops touches outside its bounds. So top is
+ * capped at 8 and the extra goes bottom, over the non-tappable amount text.
+ */
+const EYE_HIT_SLOP = {
+  top: spacing.s2,
+  bottom: spacing.s4,
+  left: spacing.s3,
+  right: spacing.s3,
+};
+
 export interface VaultListScreenProps {
   /** Vault cards to render in the 2-column grid (newest first). */
   vaults: VaultCardProps[];
@@ -73,7 +87,7 @@ export const VaultListScreen: React.FC<VaultListScreenProps> = ({
           <Text allowFontScaling={false} style={styles.balanceLabel}>
             {totalLabel}
           </Text>
-          <TouchableOpacity onPress={toggleBalance} hitSlop={8}>
+          <TouchableOpacity onPress={toggleBalance} hitSlop={EYE_HIT_SLOP}>
             {hidden ? (
               <Eye size={20} color={colors.textSecondary} strokeWidth={2} />
             ) : (

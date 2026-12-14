@@ -211,13 +211,15 @@ export const ProtectionTypeCard: React.FC<ProtectionTypeCardProps> = ({
           starts — Set up only belongs to the untried / not-found / failed states. */}
       {isActive && ctaLabel && !discovery && !discoveryPaused ? (
         <TouchableOpacity
-          style={styles.cta}
+          style={styles.ctaHitArea}
           onPress={onPressCta}
           activeOpacity={0.85}
         >
-          <Text allowFontScaling={false} style={styles.ctaLabel}>
-            {ctaLabel}
-          </Text>
+          <View style={styles.cta}>
+            <Text allowFontScaling={false} style={styles.ctaLabel}>
+              {ctaLabel}
+            </Text>
+          </View>
         </TouchableOpacity>
       ) : null}
 
@@ -358,6 +360,15 @@ const styles = StyleSheet.create({
   soonLabel: {
     ...textStyles.bodyNormalXS,
     color: colors.textMuted,
+  },
+  // Transparent pressable around the 36-high pill: +8 padding on top makes it
+  // 44 high, and the matching -8 margin cancels it out of the card's layout
+  // (outer height and pill position unchanged). It grows UP only, into the
+  // 12 gap under the description — the 12 gap below is already claimed by
+  // the "Find it now" row's hitSlop.top, so growing down would overlap it.
+  ctaHitArea: {
+    paddingTop: spacing.s2,
+    marginTop: -spacing.s2,
   },
   cta: {
     backgroundColor: colors.primary,
