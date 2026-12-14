@@ -21,7 +21,7 @@ import {
 } from "../../../config/theme";
 import { Button } from "../../Button";
 import { UtxoCheckbox, UtxoCoinRow, UtxoCoinStatus } from "../UtxoCoinRow";
-import { DEFAULT_UTXO_SORT, sortUtxos } from "../utxoSort";
+import { DEFAULT_UTXO_SORT, sortUtxos, UtxoSortId } from "../utxoSort";
 
 /** Review needs at least this many coins selected. */
 const MIN_SELECTED_COINS = 2;
@@ -77,7 +77,7 @@ export interface SelectCoinsScreenProps {
    * "smallest" or "largest". Same ids as UtxoSortSheet; pass the id it has
    * ticked. Any range selection the parent builds must follow this order.
    */
-  sort?: string;
+  sort?: UtxoSortId;
   onOpenSelectByAmount?: () => void;
   onOpenSort?: () => void;
   onToggleAll?: () => void;
