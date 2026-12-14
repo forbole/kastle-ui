@@ -1,6 +1,6 @@
 import React from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Info, X } from "lucide-react-native";
+import { Info } from "lucide-react-native";
 import { Button } from "../../Button";
 import {
   border,
@@ -22,11 +22,11 @@ export interface CombineCoinsBannerProps {
   title: string;
   /** One line under the title, e.g. "Combine 48 small UTXOs". */
   body: string;
-  /** Button label (ignored when `isFinished`: the button is a ✕ icon). */
+  /** Button label (ignored when `isFinished`: the button reads "Done"). */
   combineLabel?: string;
   /** Tap on the Combine button (not shown in the finish state). */
   onCombine?: () => void;
-  /** Tap on the ✕ in the finish state (`isFinished`). */
+  /** Tap on the Done button in the finished state (`isFinished`). */
   onClose?: () => void;
   /**
    * Tap on the ⓘ next to the title (parent opens HowCoinsWorkSheet). The ⓘ only
@@ -35,7 +35,7 @@ export interface CombineCoinsBannerProps {
   onInfoPress?: () => void;
   /** The 40px graphic on the left. Optional override; the default is the coins icon. */
   illustration?: React.ReactNode;
-  /** Finish state: icon-only ✕ (label "Close") instead of the Combine button. */
+  /** Finish state: a "Done" text button instead of the Combine button. */
   isFinished?: boolean;
 }
 
@@ -44,7 +44,7 @@ export interface CombineCoinsBannerProps {
  * one body line and a Combine button (Figma "Banner strip").
  *
  * Finish state: `isFinished`, title "Send fees lowered", body "48 UTXOs combined
- * into 1", no `onInfoPress` (so no ⓘ). The button is a ✕ icon.
+ * into 1", no `onInfoPress` (so no ⓘ). The button reads "Done".
  *
  * Not built on NotificationBanner: that one is a card with a text-link CTA and
  * optional full-bleed art; the strip is a compact row with a Button.
@@ -98,28 +98,16 @@ export const CombineCoinsBanner: React.FC<CombineCoinsBannerProps> = ({
       </Text>
     </View>
 
-    {isFinished ? (
-      <TouchableOpacity
-        onPress={onClose}
-        activeOpacity={0.6}
-        // 40 box + 2 slop each side = 44×44 hit area
-        hitSlop={2}
-        style={styles.closeButton}
-        accessibilityRole="button"
-        accessibilityLabel="Close"
-      >
-        <X size={18} color={typography.t900} />
-      </TouchableOpacity>
-    ) : (
-      <Button
-        action="primary"
-        variant="transparent"
-        size="sm"
-        label={combineLabel}
-        onPress={onCombine}
-        style={styles.button}
-      />
-    )}
+    {/* Same Button in both states (it sets activeOpacity, allowFontScaling={false}
+        and a 44pt hit area itself); only label + callback change. */}
+    <Button
+      action="primary"
+      variant="transparent"
+      size="sm"
+      label={isFinished ? "Done" : combineLabel}
+      onPress={isFinished ? onClose : onCombine}
+      style={styles.button}
+    />
   </View>
 );
 
@@ -168,11 +156,5 @@ const styles = StyleSheet.create({
   // Figma strip button radius is border-radius/xl (12); Button's transparent combo is 2xl
   button: {
     borderRadius: borderRadius.xl,
-  },
-  closeButton: {
-    width: spacing.s10,
-    height: spacing.s10,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

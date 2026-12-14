@@ -49,7 +49,7 @@ export const Default: Story = {
   render: (args) => <BannerDemo {...args} />,
 };
 
-/** Finish state: no ⓘ, the button is a ✕ icon. */
+/** Finish state: no ⓘ, the button reads "Done". */
 export const Finished: Story = {
   args: {
     title: "Send fees lowered",
