@@ -30,6 +30,7 @@ const BannerWithSheet: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
+      {/* Static demo copy that matches the design; not computed from the 5 coins below. */}
       <CombineCoinsBanner
         title="Lower your send fees"
         body="Combine 48 small UTXOs"

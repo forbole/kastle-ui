@@ -41,6 +41,7 @@ const IntroDemo = (args: React.ComponentProps<typeof UtxoModeIntroScreen>) => {
       <UtxoModeIntroScreen {...args} onWhatIsUtxo={() => setIsOpen(true)} />
       <HowCoinsWorkSheet
         isOpen={isOpen}
+        isUtxoModeEnabled
         onClose={() => setIsOpen(false)}
         onPrimaryPress={() => setIsOpen(false)}
       />

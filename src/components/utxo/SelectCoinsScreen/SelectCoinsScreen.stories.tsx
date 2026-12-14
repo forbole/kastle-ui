@@ -163,11 +163,7 @@ export const FewerThanTwo: Story = {
   render: () => <Demo initialSelected={["c1"]} />,
 };
 
-/**
- * Every available coin is selected: Select all and the first group show checked,
- * the Maturing coin stays unchecked and disabled, and the second group (only
- * In use dust, 0.00 KAS) is disabled. Counts and totals follow the selection.
- */
+// Group 2 holds only In use dust (0.00 KAS), so nothing in it is selectable.
 const ALL_AVAILABLE_GROUPS: DemoGroup[] = [
   DEMO_GROUPS[0],
   {
@@ -180,6 +176,11 @@ const ALL_AVAILABLE_GROUPS: DemoGroup[] = [
   },
 ];
 
+/**
+ * Every available coin is selected: Select all and the first group show checked,
+ * the Maturing coin stays unchecked and disabled, and the second group (only
+ * In use dust, 0.00 KAS) is disabled. Counts and totals follow the selection.
+ */
 export const AllAvailableSelected: Story = {
   render: () => (
     <Demo
