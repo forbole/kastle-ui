@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Check } from "lucide-react-native";
+import { Check, Minus } from "lucide-react-native";
 import {
   background,
   border,
@@ -36,8 +36,12 @@ export interface UtxoCoinRowProps {
   amount: string;
   /** e.g. "≈ $2.58". Shown in the plain variant only (Figma selectable rows carry no fiat). */
   fiat?: string;
-  /** e.g. "Dec 2" */
-  date: string;
+  /**
+   * e.g. "Dec 2". Optional: the detail line is built from the parts that exist
+   * (fiat and date in the plain variant, date in the selectable one), so there
+   * is never a dangling "·".
+   */
+  date?: string;
   /** Badge next to the date. Omit for no badge. */
   status?: UtxoCoinStatus;
   /**
@@ -71,26 +75,41 @@ const STATUS_CONFIG: Record<
 
 export interface UtxoCheckboxProps {
   isChecked: boolean;
+  /**
+   * Partly selected (a group where some, not all, coins are ticked). Draws a
+   * minus in the filled box. Wins over `isChecked` for display; the parent
+   * decides which of the two to pass.
+   */
+  isIndeterminate?: boolean;
   isDisabled?: boolean;
 }
 
-/** Visual-only checkbox (20px, Figma "Checkbox" md). Wrap it in a touchable. */
+/**
+ * Visual-only checkbox (20px, Figma "Checkbox" md). Wrap it in a touchable and
+ * set `accessibilityState={{ checked: "mixed" }}` there when `isIndeterminate`.
+ */
 export const UtxoCheckbox: React.FC<UtxoCheckboxProps> = ({
   isChecked,
+  isIndeterminate = false,
   isDisabled = false,
-}) => (
-  <View
-    style={[
-      styles.checkbox,
-      isChecked && styles.checkboxChecked,
-      isDisabled && styles.checkboxDisabled,
-    ]}
-  >
-    {isChecked ? (
-      <Check size={16} color={white["100%"]} strokeWidth={3} />
-    ) : null}
-  </View>
-);
+}) => {
+  const isFilled = isChecked || isIndeterminate;
+  return (
+    <View
+      style={[
+        styles.checkbox,
+        isFilled && styles.checkboxChecked,
+        isDisabled && styles.checkboxDisabled,
+      ]}
+    >
+      {isIndeterminate ? (
+        <Minus size={16} color={white["100%"]} strokeWidth={3} />
+      ) : isChecked ? (
+        <Check size={16} color={white["100%"]} strokeWidth={3} />
+      ) : null}
+    </View>
+  );
+};
 
 export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
   variant = "plain",
@@ -105,6 +124,14 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
 }) => {
   const isSelectable = variant === "selectable";
   const badge = status ? STATUS_CONFIG[status] : undefined;
+  const detail = (isSelectable ? [date] : [fiat, date])
+    .filter((part): part is string => !!part)
+    .join(" · ");
+  // The label replaces the children for screen readers, so it carries the
+  // date and status too (the status also explains why a row is disabled).
+  const a11yLabel = [`Select ${amount}`, date, badge?.label]
+    .filter(Boolean)
+    .join(", ");
 
   const content = (
     <>
@@ -120,12 +147,14 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
           {amount}
         </Text>
         <View style={styles.detailRow}>
-          <Text
-            allowFontScaling={false}
-            style={[textStyles.bodyNormalSM, styles.detail]}
-          >
-            {!isSelectable && fiat ? `${fiat} · ${date}` : date}
-          </Text>
+          {detail ? (
+            <Text
+              allowFontScaling={false}
+              style={[textStyles.bodyNormalSM, styles.detail]}
+            >
+              {detail}
+            </Text>
+          ) : null}
           {badge ? (
             <View style={[styles.badge, { backgroundColor: badge.bg }]}>
               <Text
@@ -152,7 +181,7 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
         disabled={isDisabled}
         activeOpacity={0.7}
         accessibilityRole="checkbox"
-        accessibilityLabel={`Select ${amount}`}
+        accessibilityLabel={a11yLabel}
         accessibilityState={{ checked: isSelected, disabled: isDisabled }}
       >
         {content}
