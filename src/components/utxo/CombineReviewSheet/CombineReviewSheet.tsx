@@ -42,7 +42,14 @@ export interface CombineReviewRow {
 export interface CombineReviewSheetProps {
   /** Controls sheet visibility. */
   isOpen: boolean;
-  /** Backdrop / drag down. */
+  /**
+   * Backdrop, drag down, tap on the top edge or Android back.
+   * The parent must always set `isOpen` to false here, including while
+   * `isConfirming`: `closeOnBackdropPress` only blocks the backdrop, the
+   * shared ActionSheet still closes on drag down, a tap on its top edge and
+   * Android back. If a close must be refused, refuse it in the parent (keep
+   * `isOpen` true) and show why.
+   */
   onClose: () => void;
   /** Header title, e.g. "Combine UTXOs". */
   title: string;
@@ -69,6 +76,8 @@ export interface CombineReviewSheetProps {
   swipeTitle?: string;
   /** Show the swipe control's loading state once confirmed. */
   isConfirming?: boolean;
+  /** Disables the swipe (dimmed, no drag), e.g. fee not ready or too many inputs. */
+  isSwipeDisabled?: boolean;
   /** Swipe completed. */
   onConfirm?: () => void;
 }
@@ -96,6 +105,7 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
   rawDetails,
   swipeTitle = "Swipe to Combine",
   isConfirming = false,
+  isSwipeDisabled = false,
   onConfirm,
 }) => {
   const [rawExpanded, setRawExpanded] = useState(false);
@@ -188,7 +198,7 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
             <View style={styles.tableCard}>
               {rows.map((row, index) => (
                 <TouchableOpacity
-                  key={row.label}
+                  key={`${index}-${row.label}`}
                   style={[
                     styles.tableRow,
                     index < rows.length - 1 && styles.tableRowBorder,
@@ -196,6 +206,16 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
                   onPress={row.info ? () => setActiveInfoRow(row) : undefined}
                   activeOpacity={row.info ? 0.6 : 1}
                   disabled={!row.info}
+                  accessible
+                  accessibilityRole={row.info ? "button" : undefined}
+                  accessibilityLabel={[
+                    row.label,
+                    row.value,
+                    row.subValue,
+                    row.info ? "More info" : undefined,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
                 >
                   <View style={styles.tableLabel}>
                     <Text
@@ -238,6 +258,9 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
                   style={styles.rawDetailsAccordion}
                   onPress={() => setRawExpanded((prev) => !prev)}
                   activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="Raw Details"
+                  accessibilityState={{ expanded: rawExpanded }}
                 >
                   <Text
                     allowFontScaling={false}
@@ -272,6 +295,7 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
             title={swipeTitle}
             onConfirm={() => onConfirm?.()}
             isLoading={isConfirming}
+            isDisabled={isSwipeDisabled}
           />
         </View>
 
@@ -436,6 +460,7 @@ const styles = StyleSheet.create({
   rawDetailsAccordion: {
     flexDirection: "row",
     alignItems: "center",
+    minHeight: spacing.s11, // 44pt touch target
     paddingVertical: spacing.s3,
     gap: spacing.s3,
   },
