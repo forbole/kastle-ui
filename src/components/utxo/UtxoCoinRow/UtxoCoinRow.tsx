@@ -45,9 +45,9 @@ export interface UtxoCoinRowProps {
   /** Badge next to the date. Omit for no badge. */
   status?: UtxoCoinStatus;
   /**
-   * Token logo. Always shown in the selectable variant; in the plain variant
-   * only when passed. Every Home UTXO row shows the Kaspa logo, so pass it for
-   * plain rows (UtxoTabList does by default).
+   * Token logo, drawn only when passed (no placeholder). Every Home UTXO row
+   * shows the Kaspa logo, so pass it for plain rows (UtxoTabList does by
+   * default); SelectCoinsScreen defaults to it for selectable rows.
    */
   tokenImage?: ImageSourcePropType;
   /** Selectable variant: checkbox state. The parent owns it. */
@@ -135,7 +135,7 @@ export const UtxoCoinRow: React.FC<UtxoCoinRowProps> = ({
 
   const content = (
     <>
-      {isSelectable || tokenImage ? (
+      {tokenImage ? (
         <AssetImage variant="single" image={tokenImage} size={40} />
       ) : null}
       <View style={styles.left}>

@@ -251,7 +251,10 @@ const Demo: React.FC<{
         destinationAddress="kaspa:qr34sx8m2v0hd7k5n9tq4wz6c3yfj8e2lpa7rgu5dx0s6kh9m45f"
         rows={[
           { label: "Amount", value: `${fmt(total)} KAS` },
-          { label: "UTXOs in wallet", value: `${allCoins.length} → ${allCoins.length - count + 1}` },
+          {
+            label: "UTXOs in wallet",
+            value: `${allCoins.length} → ${allCoins.length - count + 1}`,
+          },
         ]}
         onConfirm={() => setIsReviewOpen(false)}
       />
@@ -367,7 +370,12 @@ const MANY_GROUPS: DemoGroup[] = Array.from({ length: 8 }, (_, g) => ({
 }));
 
 export const ManyCoins: Story = {
-  render: () => <Demo demoGroups={MANY_GROUPS} initialSelected={["mc1", "mc2", "mc3"]} />,
+  render: () => (
+    <Demo
+      demoGroups={MANY_GROUPS}
+      initialSelected={["mc1", "mc2", "mc3"]}
+    />
+  ),
 };
 
 /** Nothing selected yet. */
