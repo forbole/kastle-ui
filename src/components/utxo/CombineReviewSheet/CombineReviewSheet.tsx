@@ -47,8 +47,9 @@ export interface CombineReviewSheetProps {
    * The parent must always set `isOpen` to false here, including while
    * `isConfirming`: `closeOnBackdropPress` only blocks the backdrop, the
    * shared ActionSheet still closes on drag down, a tap on its top edge and
-   * Android back. If a close must be refused, refuse it in the parent (keep
-   * `isOpen` true) and show why.
+   * Android back. Never keep `isOpen` true to refuse a close: ActionSheet has
+   * already animated out by then, which leaves an invisible Modal blocking
+   * every touch.
    */
   onClose: () => void;
   /** Header title, e.g. "Combine UTXOs". */

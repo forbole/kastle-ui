@@ -92,11 +92,7 @@ export const PlainWithoutDate: Story = {
         fiat="≈ $2.58"
         status="pending"
       />
-      <UtxoCoinRow
-        tokenImage={kaspaLogo}
-        amount="1.32 KAS"
-        fiat="≈ $0.26"
-      />
+      <UtxoCoinRow tokenImage={kaspaLogo} amount="1.32 KAS" fiat="≈ $0.26" />
     </View>
   ),
 };
