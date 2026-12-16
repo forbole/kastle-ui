@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { UtxoSortSheet } from "./UtxoSortSheet";
+import type { UtxoSortId } from "../utxoSort";
 import {
   background,
   borderRadius,
@@ -11,7 +12,7 @@ import {
   typography,
 } from "../../../config/theme";
 
-const Demo: React.FC<{ initialSelected: string }> = ({ initialSelected }) => {
+const Demo: React.FC<{ initialSelected: UtxoSortId }> = ({ initialSelected }) => {
   const [open, setOpen] = useState(true);
   const [selectedId, setSelectedId] = useState(initialSelected);
 
