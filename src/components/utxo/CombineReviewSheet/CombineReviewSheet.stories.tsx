@@ -165,6 +165,12 @@ export const Confirming: Story = {
   args: { ...Simple.args, isConfirming: true },
 };
 
+/** The parent blocks the swipe (e.g. fee not ready): dimmed and not draggable. */
+export const SwipeDisabled: Story = {
+  ...Advanced,
+  args: { ...Advanced.args, isSwipeDisabled: true },
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
