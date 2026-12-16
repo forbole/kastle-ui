@@ -83,7 +83,7 @@ export const CombineCoinsBanner: React.FC<CombineCoinsBannerProps> = ({
             activeOpacity={0.6}
             hitSlop={14}
             accessibilityRole="button"
-            accessibilityLabel="How coins work"
+            accessibilityLabel="What is a UTXO?"
           >
             <Info size={16} color={typography.t900} />
           </TouchableOpacity>
