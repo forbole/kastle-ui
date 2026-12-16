@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ImageSourcePropType, StyleSheet, Text, View } from "react-native";
 import {
   border,
@@ -22,8 +22,8 @@ export interface UtxoTabCoin {
   dateValue: number;
   /** e.g. "≈ $2.58" */
   fiat?: string;
-  /** e.g. "Dec 2" */
-  date: string;
+  /** e.g. "Dec 2". Optional: the detail line shows only the parts that exist. */
+  date?: string;
   status?: UtxoCoinStatus;
 }
 
@@ -34,6 +34,11 @@ export interface UtxoTabCoin {
  * One layout: the coins are one flat card with dividers between rows, each row
  * with the coin logo on the left (no count header). The optional `banner` sits above the card. With no
  * coins the empty state shows instead (the banner is not rendered).
+ *
+ * Rows are mapped, not virtualized: this list sits inside the Home ScrollView,
+ * and a vertical VirtualizedList (FlatList / SectionList) nested in a vertical
+ * ScrollView loses virtualization and warns, so the Home token list does the
+ * same. The sort is memoised; the Select coins screen is the virtualized one.
  */
 export interface UtxoTabListProps {
   coins: UtxoTabCoin[];
@@ -62,6 +67,8 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({
   tokenImage = KASPA_LOGO,
   sort = DEFAULT_UTXO_SORT,
 }) => {
+  const sortedCoins = useMemo(() => sortUtxos(coins, sort), [coins, sort]);
+
   if (coins.length === 0) {
     return (
       <View style={styles.empty}>
@@ -85,7 +92,7 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({
     <View style={styles.container}>
       {banner}
       <View style={styles.card}>
-        {sortUtxos(coins, sort).map((coin, index) => (
+        {sortedCoins.map((coin, index) => (
           <View key={coin.id} style={index > 0 && styles.divider}>
             <UtxoCoinRow
               tokenImage={tokenImage}
