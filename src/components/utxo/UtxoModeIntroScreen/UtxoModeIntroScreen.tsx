@@ -1,5 +1,5 @@
 import React from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Info } from "lucide-react-native";
 import { BottomActionBar } from "../../BottomActionBar/BottomActionBar";
 import {
@@ -23,7 +23,7 @@ export interface UtxoModeIntroScreenProps {
   body: string;
   /** Link label under the body. Figma: "What is a UTXO?". */
   whatIsUtxoLabel?: string;
-  /** Tap on the "What is a UTXO?" link (parent opens its explainer). */
+  /** Tap on the "What is a UTXO?" link (parent opens its explainer). The link is hidden when this is not passed. */
   onWhatIsUtxo?: () => void;
   /** Primary button label. Figma: "View UTXOs". */
   viewUtxosLabel?: string;
@@ -53,7 +53,14 @@ export const UtxoModeIntroScreen: React.FC<UtxoModeIntroScreenProps> = ({
   onClose,
 }) => (
   <View style={styles.screen}>
-    <View style={styles.content}>
+    {/* Scrolls only when the content is taller than the space above the
+        buttons (short screens, large text); on normal screens it is the same
+        layout as before. */}
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.graphic}>
         {illustration ?? (
           <Image
@@ -75,21 +82,22 @@ export const UtxoModeIntroScreen: React.FC<UtxoModeIntroScreenProps> = ({
         </Text>
       </View>
 
-      <TouchableOpacity
-        onPress={onWhatIsUtxo}
-        activeOpacity={0.6}
-        disabled={!onWhatIsUtxo}
-        hitSlop={{ top: 10, bottom: 10, left: 14, right: 14 }}
-        style={styles.link}
-        accessibilityRole="link"
-        accessibilityLabel={whatIsUtxoLabel}
-      >
-        <Info size={spacing.s6} color={primary.p500} />
-        <Text allowFontScaling={false} style={styles.linkText}>
-          {whatIsUtxoLabel}
-        </Text>
-      </TouchableOpacity>
-    </View>
+      {onWhatIsUtxo ? (
+        <TouchableOpacity
+          onPress={onWhatIsUtxo}
+          activeOpacity={0.6}
+          hitSlop={{ top: 10, bottom: 10, left: 14, right: 14 }}
+          style={styles.link}
+          accessibilityRole="link"
+          accessibilityLabel={whatIsUtxoLabel}
+        >
+          <Info size={spacing.s6} color={primary.p500} />
+          <Text allowFontScaling={false} style={styles.linkText}>
+            {whatIsUtxoLabel}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+    </ScrollView>
 
     <BottomActionBar
       buttons={[
@@ -105,10 +113,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
   },
+  // Takes its content height, shrinks (and scrolls) only when space runs out.
+  scroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
   content: {
     // Figma: 110 from the top, 50 of it status bar, so 60 = s12 (48) + s3 (12).
     paddingTop: spacing.s12 + spacing.s3,
     paddingHorizontal: spacing.s5,
+    // Breathing room above the buttons when the content scrolls.
+    paddingBottom: spacing.s4,
     alignItems: "center",
     gap: spacing.s3,
   },
