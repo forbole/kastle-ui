@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useCallback, useMemo } from "react";
 import {
   ImageSourcePropType,
-  ScrollView,
+  SectionList,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -50,6 +50,7 @@ export interface SelectCoinsGroup {
   label: string;
   /** e.g. "321,154.20 KAS" */
   totalLabel: string;
+  /** Group box. When false but some of its coins are selected, it shows as partly selected. */
   isSelected: boolean;
   /** Nothing selectable in this group (e.g. 0.00 KAS). */
   isDisabled?: boolean;
@@ -65,10 +66,24 @@ export interface SelectCoinsScreenProps {
   tokenImage?: ImageSourcePropType;
   /** "Select all" row text, e.g. "Total: 50 UTXOs · 321,154.20 KAS" */
   selectAllLabel: string;
+  /** "Select all" box. When false but some coin is selected, it shows as partly selected. */
   isAllSelected: boolean;
   groups: SelectCoinsGroup[];
   /** Number of selected coins. Review is disabled below 2. */
   selectedCount: number;
+  /**
+   * Parent-side reason to disable Review on top of the 2-coin minimum (OR-ed
+   * with it): too many inputs for one transaction, fee above the amount, fee
+   * estimate still loading.
+   */
+  isReviewDisabled?: boolean;
+  /**
+   * Shown in place of the selected total while `isReviewDisabled` is true.
+   * Takes priority over `minSelectionHint`. Ignored when not set.
+   */
+  reviewDisabledHint?: string;
+  /** Dims and blocks the "Select all" row (e.g. while amounts are loading). */
+  isSelectAllDisabled?: boolean;
   /** e.g. "3 UTXOs selected" */
   selectedLabel: string;
   /** e.g. "12,482.39 KAS · ≈ $2,496.48". Replaced by the hint while fewer than 2 are selected. */
@@ -89,12 +104,107 @@ export interface SelectCoinsScreenProps {
   onReview?: () => void;
 }
 
+type CoinSection = {
+  group: SelectCoinsGroup;
+  data: SelectCoinItem[];
+};
+
+interface CoinRowProps {
+  coin: SelectCoinItem;
+  tokenImage: ImageSourcePropType;
+  isLast: boolean;
+  onToggleCoin?: (coinId: string) => void;
+}
+
+// One coin inside its group card. The card is drawn row by row (left / right
+// borders on every row, the bottom border and corners on the last one) so the
+// list can be virtualized and still look like one rounded card per group.
+const CoinRow = React.memo<CoinRowProps>(
+  ({ coin, tokenImage, isLast, onToggleCoin }) => (
+    <View style={[styles.cardRow, isLast && styles.cardRowLast]}>
+      <UtxoCoinRow
+        variant="selectable"
+        tokenImage={tokenImage}
+        amount={coin.amount}
+        date={coin.date}
+        status={coin.status}
+        isSelected={coin.isSelected}
+        isDisabled={coin.isDisabled}
+        onToggle={() => onToggleCoin?.(coin.id)}
+      />
+    </View>
+  ),
+);
+
+interface GroupHeaderProps {
+  group: SelectCoinsGroup;
+  isEmpty: boolean;
+  isMixed: boolean;
+  onToggleGroup?: (groupId: string) => void;
+}
+
+const GroupHeader = React.memo<GroupHeaderProps>(
+  ({ group, isEmpty, isMixed, onToggleGroup }) => (
+    <View
+      style={[
+        styles.groupHeaderWrap,
+        // Gap above every card (the list used to be a flex column with a gap).
+        styles.cardGap,
+        isEmpty && styles.groupHeaderWrapEmpty,
+      ]}
+    >
+      <View style={[styles.cardHeader, styles.cardHeaderDivider]}>
+        <Text
+          allowFontScaling={false}
+          numberOfLines={1}
+          style={[
+            textStyles.bodyNormalSM,
+            styles.headerLabel,
+            styles.groupLabel,
+          ]}
+        >
+          {group.label}
+        </Text>
+        <View style={styles.groupTotalRow}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.groupTotal, styles.headerLabel]}
+          >
+            {group.totalLabel}
+          </Text>
+          <TouchableOpacity
+            onPress={() => onToggleGroup?.(group.id)}
+            disabled={group.isDisabled}
+            activeOpacity={0.7}
+            hitSlop={CHECKBOX_HIT_SLOP}
+            accessibilityRole="checkbox"
+            accessibilityLabel={`Select ${group.label}`}
+            accessibilityState={{
+              checked: isMixed ? "mixed" : group.isSelected,
+              disabled: group.isDisabled,
+            }}
+          >
+            <UtxoCheckbox
+              isChecked={group.isSelected}
+              isIndeterminate={isMixed}
+              isDisabled={group.isDisabled}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  ),
+);
+
 export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   tokenImage = KASPA_LOGO,
   selectAllLabel,
   isAllSelected,
   groups,
   selectedCount,
+  isReviewDisabled: isReviewDisabledByParent = false,
+  reviewDisabledHint,
+  isSelectAllDisabled = false,
   selectedLabel,
   selectedTotalLabel,
   minSelectionHint = "Select at least 2 UTXOs",
@@ -106,114 +216,143 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   onToggleCoin,
   onReview,
 }) => {
-  const isReviewDisabled = selectedCount < MIN_SELECTED_COINS;
+  const isBelowMinimum = selectedCount < MIN_SELECTED_COINS;
+  const isReviewDisabled = isBelowMinimum || isReviewDisabledByParent;
+  const detailLabel =
+    isReviewDisabledByParent && reviewDisabledHint
+      ? reviewDisabledHint
+      : isBelowMinimum
+        ? minSelectionHint
+        : selectedTotalLabel;
+
+  // Sort once per groups / sort change, not on every render.
+  const sections = useMemo<CoinSection[]>(
+    () =>
+      groups.map((group) => ({
+        group,
+        data: sortUtxos(group.coins, sort),
+      })),
+    [groups, sort],
+  );
+
+  // Display-only "partly selected": some coin is selected but the parent's
+  // box state (isSelected / isAllSelected) is not "all".
+  const { mixedGroupIds, isAllMixed } = useMemo(() => {
+    const ids = new Set<string>();
+    let anySelected = false;
+    for (const group of groups) {
+      const hasSelected = group.coins.some((coin) => coin.isSelected);
+      if (hasSelected) anySelected = true;
+      if (hasSelected && !group.isSelected) ids.add(group.id);
+    }
+    return { mixedGroupIds: ids, isAllMixed: anySelected && !isAllSelected };
+  }, [groups, isAllSelected]);
+
+  const renderItem = useCallback(
+    ({
+      item,
+      index,
+      section,
+    }: {
+      item: SelectCoinItem;
+      index: number;
+      section: CoinSection;
+    }) => (
+      <CoinRow
+        coin={item}
+        tokenImage={tokenImage}
+        isLast={index === section.data.length - 1}
+        onToggleCoin={onToggleCoin}
+      />
+    ),
+    [tokenImage, onToggleCoin],
+  );
+
+  const renderSectionHeader = useCallback(
+    ({ section }: { section: CoinSection }) => (
+      <GroupHeader
+        group={section.group}
+        isEmpty={section.data.length === 0}
+        isMixed={mixedGroupIds.has(section.group.id)}
+        onToggleGroup={onToggleGroup}
+      />
+    ),
+    [mixedGroupIds, onToggleGroup],
+  );
+
+  const listHeader = (
+    <View style={styles.listHeader}>
+      {/* Tools */}
+      <View style={styles.tools}>
+        <View style={styles.toolButton}>
+          <Button
+            action="primary"
+            variant="transparent"
+            size="sm"
+            label="Select by amount"
+            onPress={() => onOpenSelectByAmount?.()}
+          />
+        </View>
+        <View style={styles.toolButton}>
+          <Button
+            action="primary"
+            variant="transparent"
+            size="sm"
+            label="Sort"
+            onPress={() => onOpenSort?.()}
+          />
+        </View>
+      </View>
+
+      {/* Select all */}
+      <View style={styles.card}>
+        <TouchableOpacity
+          style={styles.cardHeader}
+          onPress={() => onToggleAll?.()}
+          disabled={isSelectAllDisabled}
+          activeOpacity={0.7}
+          accessibilityRole="checkbox"
+          accessibilityLabel="Select all"
+          accessibilityState={{
+            checked: isAllMixed ? "mixed" : isAllSelected,
+            disabled: isSelectAllDisabled,
+          }}
+        >
+          <Text
+            allowFontScaling={false}
+            style={[textStyles.bodyNormalSM, styles.headerLabel]}
+          >
+            {selectAllLabel}
+          </Text>
+          <UtxoCheckbox
+            isChecked={isAllSelected}
+            isIndeterminate={isAllMixed}
+            isDisabled={isSelectAllDisabled}
+          />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
 
   return (
     <View style={styles.screen}>
-      <ScrollView
+      {/* Virtualized: wallets can hold thousands of coins. Same window
+          settings as SendSelectTokenPage. Section headers do not stick. */}
+      <SectionList<SelectCoinItem, CoinSection>
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-      >
-        {/* Tools */}
-        <View style={styles.tools}>
-          <View style={styles.toolButton}>
-            <Button
-              action="primary"
-              variant="transparent"
-              size="sm"
-              label="Select by amount"
-              onPress={() => onOpenSelectByAmount?.()}
-            />
-          </View>
-          <View style={styles.toolButton}>
-            <Button
-              action="primary"
-              variant="transparent"
-              size="sm"
-              label="Sort"
-              onPress={() => onOpenSort?.()}
-            />
-          </View>
-        </View>
-
-        {/* Select all */}
-        <View style={styles.card}>
-          <TouchableOpacity
-            style={styles.cardHeader}
-            onPress={() => onToggleAll?.()}
-            activeOpacity={0.7}
-            accessibilityRole="checkbox"
-            accessibilityLabel="Select all"
-            accessibilityState={{ checked: isAllSelected }}
-          >
-            <Text
-              allowFontScaling={false}
-              style={[textStyles.bodyNormalSM, styles.headerLabel]}
-            >
-              {selectAllLabel}
-            </Text>
-            <UtxoCheckbox isChecked={isAllSelected} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Address groups */}
-        {groups.map((group) => (
-          <View key={group.id} style={styles.card}>
-            <View style={[styles.cardHeader, styles.cardHeaderDivider]}>
-              <Text
-                allowFontScaling={false}
-                numberOfLines={1}
-                style={[
-                  textStyles.bodyNormalSM,
-                  styles.headerLabel,
-                  styles.groupLabel,
-                ]}
-              >
-                {group.label}
-              </Text>
-              <View style={styles.groupTotalRow}>
-                <Text
-                  allowFontScaling={false}
-                  style={[styles.groupTotal, styles.headerLabel]}
-                >
-                  {group.totalLabel}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => onToggleGroup?.(group.id)}
-                  disabled={group.isDisabled}
-                  activeOpacity={0.7}
-                  hitSlop={CHECKBOX_HIT_SLOP}
-                  accessibilityRole="checkbox"
-                  accessibilityLabel={`Select ${group.label}`}
-                  accessibilityState={{
-                    checked: group.isSelected,
-                    disabled: group.isDisabled,
-                  }}
-                >
-                  <UtxoCheckbox
-                    isChecked={group.isSelected}
-                    isDisabled={group.isDisabled}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-            {sortUtxos(group.coins, sort).map((coin) => (
-              <UtxoCoinRow
-                key={coin.id}
-                variant="selectable"
-                tokenImage={tokenImage}
-                amount={coin.amount}
-                date={coin.date}
-                status={coin.status}
-                isSelected={coin.isSelected}
-                isDisabled={coin.isDisabled}
-                onToggle={() => onToggleCoin?.(coin.id)}
-              />
-            ))}
-          </View>
-        ))}
-      </ScrollView>
+        sections={sections}
+        keyExtractor={(coin) => coin.id}
+        renderItem={renderItem}
+        renderSectionHeader={renderSectionHeader}
+        ListHeaderComponent={listHeader}
+        stickySectionHeadersEnabled={false}
+        initialNumToRender={12}
+        maxToRenderPerBatch={12}
+        windowSize={5}
+        removeClippedSubviews
+      />
 
       {/* Sticky footer */}
       <View style={styles.footer}>
@@ -228,7 +367,7 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
             allowFontScaling={false}
             style={[textStyles.bodyNormalSM, styles.summaryDetail]}
           >
-            {isReviewDisabled ? minSelectionHint : selectedTotalLabel}
+            {detailLabel}
           </Text>
         </View>
         <Button
@@ -261,9 +400,11 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.s5,
-    gap: spacing.s2,
     // Last row ends clear of the footer's top border.
     paddingBottom: spacing.s4,
+  },
+  listHeader: {
+    gap: spacing.s2,
   },
   tools: {
     flexDirection: "row",
@@ -278,6 +419,39 @@ const styles = StyleSheet.create({
     borderWidth: borderWidth.bw1,
     borderColor: border.b200,
     borderRadius: borderRadius["2xl"],
+    overflow: "hidden",
+  },
+  // Group header = top part of the group card.
+  groupHeaderWrap: {
+    backgroundColor: white["5%"],
+    borderTopWidth: borderWidth.bw1,
+    borderLeftWidth: borderWidth.bw1,
+    borderRightWidth: borderWidth.bw1,
+    borderColor: border.b200,
+    borderTopLeftRadius: borderRadius["2xl"],
+    borderTopRightRadius: borderRadius["2xl"],
+    overflow: "hidden",
+  },
+  // A group with no coins: the header is the whole card.
+  groupHeaderWrapEmpty: {
+    borderBottomWidth: borderWidth.bw1,
+    borderBottomLeftRadius: borderRadius["2xl"],
+    borderBottomRightRadius: borderRadius["2xl"],
+  },
+  cardGap: {
+    marginTop: spacing.s2,
+  },
+  // Middle part of the group card, one per coin.
+  cardRow: {
+    backgroundColor: white["5%"],
+    borderLeftWidth: borderWidth.bw1,
+    borderRightWidth: borderWidth.bw1,
+    borderColor: border.b200,
+  },
+  cardRowLast: {
+    borderBottomWidth: borderWidth.bw1,
+    borderBottomLeftRadius: borderRadius["2xl"],
+    borderBottomRightRadius: borderRadius["2xl"],
     overflow: "hidden",
   },
   cardHeader: {

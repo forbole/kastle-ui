@@ -5,6 +5,8 @@ import { SelectCoinsScreen, SelectCoinsGroup } from "./SelectCoinsScreen";
 import { background } from "../../../config/theme";
 import type { UtxoCoinStatus } from "../UtxoCoinRow";
 import { UtxoSortSheet } from "../UtxoSortSheet";
+import { SelectByAmountSheet } from "../SelectByAmountSheet";
+import { CombineReviewSheet } from "../CombineReviewSheet";
 import type { UtxoSortId } from "../utxoSort";
 
 const kaspaLogo = require("../../../../assets/kaspa-logo.png");
@@ -121,10 +123,22 @@ const isAvailable = (c: DemoCoin) =>
 const Demo: React.FC<{
   initialSelected: string[];
   demoGroups?: DemoGroup[];
-}> = ({ initialSelected, demoGroups = DEMO_GROUPS }) => {
+  isReviewDisabled?: boolean;
+  reviewDisabledHint?: string;
+  isSelectAllDisabled?: boolean;
+}> = ({
+  initialSelected,
+  demoGroups = DEMO_GROUPS,
+  isReviewDisabled,
+  reviewDisabledHint,
+  isSelectAllDisabled,
+}) => {
   const [selected, setSelected] = useState<string[]>(initialSelected);
   const [sort, setSort] = useState<UtxoSortId>("newest");
   const [isSortOpen, setIsSortOpen] = useState(false);
+  const [isAmountOpen, setIsAmountOpen] = useState(false);
+  const [amountText, setAmountText] = useState("");
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
 
   const allCoins = demoGroups.flatMap((g) => g.coins);
   const available = allCoins.filter(isAvailable);
@@ -166,11 +180,21 @@ const Demo: React.FC<{
   const count = selectedCoins.length;
   const total = selectedCoins.reduce((sum, c) => sum + c.kas, 0);
 
+  // Select by amount: every available coin smaller than the typed amount.
+  const typedAmount = Number(amountText);
+  const matching = available.filter((c) => c.kas < typedAmount);
+  const hasAmount = amountText !== "" && Number.isFinite(typedAmount);
+
   return (
     <>
       <SelectCoinsScreen
         tokenImage={kaspaLogo}
         sort={sort}
+        isReviewDisabled={isReviewDisabled}
+        reviewDisabledHint={reviewDisabledHint}
+        isSelectAllDisabled={isSelectAllDisabled}
+        onOpenSelectByAmount={() => setIsAmountOpen(true)}
+        onReview={() => setIsReviewOpen(true)}
         onOpenSort={() => setIsSortOpen(true)}
         selectAllLabel={`Total: ${allCoins.length} UTXOs · ${fmt(sumKas(allCoins))} KAS`}
         isAllSelected={allSelected}
@@ -196,7 +220,40 @@ const Demo: React.FC<{
         isOpen={isSortOpen}
         onClose={() => setIsSortOpen(false)}
         selectedId={sort}
-        onSelect={(id) => setSort(id as UtxoSortId)}
+        onSelect={setSort}
+      />
+      <SelectByAmountSheet
+        isOpen={isAmountOpen}
+        onClose={() => setIsAmountOpen(false)}
+        amount={amountText}
+        onChangeAmount={setAmountText}
+        previewLabel={
+          hasAmount
+            ? `${matching.length} of ${available.length} available UTXOs · ${fmt(sumKas(matching))} KAS`
+            : undefined
+        }
+        isConfirmDisabled={!hasAmount || matching.length === 0}
+        onConfirm={() => {
+          setMany(
+            matching.map((c) => c.id),
+            true,
+          );
+          setIsAmountOpen(false);
+        }}
+      />
+      <CombineReviewSheet
+        isOpen={isReviewOpen}
+        onClose={() => setIsReviewOpen(false)}
+        title="Combine UTXOs"
+        subtitle={`${count} UTXOs into 1`}
+        tokenImage={kaspaLogo}
+        destinationLabel="To your wallet"
+        destinationAddress="kaspa:qr34sx8m2v0hd7k5n9tq4wz6c3yfj8e2lpa7rgu5dx0s6kh9m45f"
+        rows={[
+          { label: "Amount", value: `${fmt(total)} KAS` },
+          { label: "UTXOs in wallet", value: `${allCoins.length} → ${allCoins.length - count + 1}` },
+        ]}
+        onConfirm={() => setIsReviewOpen(false)}
       />
     </>
   );
@@ -224,7 +281,9 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Three coins selected: summary shows count + total, Review enabled. Fully
- * interactive. Sort opens the sort sheet; the ticked option matches the row order.
+ * interactive: Select by amount, Sort and Review open their sheets. The first
+ * group is partly selected (3 of 6 coins), so its box and the Select all box
+ * show the minus state; tick every available coin and they turn to a check.
  */
 export const Default: Story = {
   render: () => <Demo initialSelected={["c1", "c3", "c4"]} />,
@@ -272,6 +331,43 @@ export const AllAvailableSelected: Story = {
       initialSelected={["c1", "c3", "c4", "c5", "c6"]}
     />
   ),
+};
+
+/** The parent blocks Review (here: too many inputs) and shows its own hint; Select all is disabled. */
+export const ReviewBlockedByParent: Story = {
+  render: () => (
+    <Demo
+      initialSelected={["c1", "c3", "c4"]}
+      isReviewDisabled
+      reviewDisabledHint="Too many UTXOs for one transaction"
+      isSelectAllDisabled
+    />
+  ),
+};
+
+/**
+ * About 1,000 generated coins in 8 address groups: the list is virtualized, so
+ * only the rows near the screen are mounted. Scroll, tick and sort to check it
+ * stays responsive.
+ */
+const MANY_GROUPS: DemoGroup[] = Array.from({ length: 8 }, (_, g) => ({
+  id: `m${g}`,
+  address: `kaspa:q${g}manyx…${g}ab`,
+  coins: Array.from({ length: 125 }, (_, i) => {
+    const n = g * 125 + i;
+    return {
+      id: `mc${n}`,
+      // Deterministic pseudo-random amounts, no Math.random (stable stories).
+      kas: ((n * 7919) % 100000) / 100 + 0.01,
+      date: `Nov ${(n % 28) + 1}`,
+      dateValue: Date.UTC(2026, 10, (n % 28) + 1) + n,
+      status: n % 40 === 0 ? ("maturing" as const) : undefined,
+    };
+  }),
+}));
+
+export const ManyCoins: Story = {
+  render: () => <Demo demoGroups={MANY_GROUPS} initialSelected={["mc1", "mc2", "mc3"]} />,
 };
 
 /** Nothing selected yet. */
