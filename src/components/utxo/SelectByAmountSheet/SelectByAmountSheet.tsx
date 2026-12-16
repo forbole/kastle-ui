@@ -87,7 +87,7 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
   }, [isOpen]);
 
   return (
-    <ActionSheet isOpen={isOpen} onClose={onClose} heightRatio={0.6}>
+    <ActionSheet isOpen={isOpen} onClose={onClose}>
       <View
         style={[
           styles.container,
@@ -140,6 +140,7 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
             placeholder="0"
             placeholderTextColor={typography.t400}
             allowFontScaling={false}
+            accessibilityLabel={`Amount in ${unitLabel}`}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
           />
@@ -227,7 +228,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
-    paddingVertical: spacing.s3_5,
+    // 4 + 44 (input minHeight) + 4 = the same 52pt field as 14 + 24 + 14 before
+    paddingVertical: spacing.s1,
     borderRadius: borderRadius.xl,
     borderWidth: borderWidth.bw1,
     borderColor: border.b300,
@@ -244,6 +246,8 @@ const styles = StyleSheet.create({
   },
   fieldInput: {
     flex: 1,
+    // 44pt touch target: the input fills the field height.
+    minHeight: spacing.s11,
     padding: 0,
     color: typography.t900,
     fontFamily: fontFamilies["700"],
