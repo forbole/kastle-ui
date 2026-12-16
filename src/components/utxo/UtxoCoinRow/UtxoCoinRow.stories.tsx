@@ -34,10 +34,11 @@ const meta: Meta<typeof UtxoCoinRow> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Home UTXO tab: amount, fiat · date, status badge. No coin logo: the design's plain row hides it. */
+/** Home UTXO tab: amount, fiat · date, status badge. */
 export const Default: Story = {
   args: {
     variant: "plain",
+    tokenImage: kaspaLogo,
     amount: "12.90 KAS",
     fiat: "≈ $2.58",
     date: "Dec 2",
@@ -50,24 +51,28 @@ export const Statuses: Story = {
   render: () => (
     <View>
       <UtxoCoinRow
+        tokenImage={kaspaLogo}
         amount="1.32 KAS"
         fiat="≈ $0.26"
         date="Dec 2"
         status="available"
       />
       <UtxoCoinRow
+        tokenImage={kaspaLogo}
         amount="12.90 KAS"
         fiat="≈ $2.58"
         date="Dec 2"
         status="pending"
       />
       <UtxoCoinRow
+        tokenImage={kaspaLogo}
         amount="1,250,000.00 KAS"
         fiat="≈ $250,000.00"
         date="Dec 1"
         status="maturing"
       />
       <UtxoCoinRow
+        tokenImage={kaspaLogo}
         amount="0.82 KAS"
         fiat="≈ $0.16"
         date="Nov 30"
@@ -81,8 +86,17 @@ export const Statuses: Story = {
 export const PlainWithoutDate: Story = {
   render: () => (
     <View>
-      <UtxoCoinRow amount="12.90 KAS" fiat="≈ $2.58" status="pending" />
-      <UtxoCoinRow amount="1.32 KAS" fiat="≈ $0.26" />
+      <UtxoCoinRow
+        tokenImage={kaspaLogo}
+        amount="12.90 KAS"
+        fiat="≈ $2.58"
+        status="pending"
+      />
+      <UtxoCoinRow
+        tokenImage={kaspaLogo}
+        amount="1.32 KAS"
+        fiat="≈ $0.26"
+      />
     </View>
   ),
 };
