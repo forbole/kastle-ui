@@ -15,9 +15,10 @@ import {
   white,
 } from "../../../config/theme";
 import { ActionSheet } from "../../ActionSheet";
+import type { UtxoSortId } from "../utxoSort";
 
 export interface UtxoSortOption {
-  id: string;
+  id: UtxoSortId;
   label: string;
 }
 
@@ -37,9 +38,9 @@ export interface UtxoSortSheetProps {
   /** Chips shown under "Sort by". Defaults to Newest / Oldest / Smallest / Largest. */
   options?: UtxoSortOption[];
   /** Id of the highlighted option. */
-  selectedId: string;
+  selectedId: UtxoSortId;
   /** Called when a chip is tapped (does NOT close the sheet). */
-  onSelect?: (id: string) => void;
+  onSelect?: (id: UtxoSortId) => void;
 }
 
 export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
