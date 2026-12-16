@@ -158,7 +158,7 @@ const Demo: React.FC<{
     return {
       id: g.id,
       label: `${g.address} · ${g.coins.length} UTXOs`,
-      totalLabel: `${fmt(sumKas(g.coins))} KAS`,
+      totalLabel: `${fmt(sumKas(groupAvailable))} KAS`,
       isSelected:
         groupAvailable.length > 0 &&
         groupAvailable.every((c) => selected.includes(c.id)),
@@ -196,7 +196,7 @@ const Demo: React.FC<{
         onOpenSelectByAmount={() => setIsAmountOpen(true)}
         onReview={() => setIsReviewOpen(true)}
         onOpenSort={() => setIsSortOpen(true)}
-        selectAllLabel={`Total: ${allCoins.length} UTXOs · ${fmt(sumKas(allCoins))} KAS`}
+        selectAllLabel={`Total: ${available.length} UTXOs · ${fmt(sumKas(available))} KAS`}
         isAllSelected={allSelected}
         groups={groups}
         selectedCount={count}
@@ -371,10 +371,7 @@ const MANY_GROUPS: DemoGroup[] = Array.from({ length: 8 }, (_, g) => ({
 
 export const ManyCoins: Story = {
   render: () => (
-    <Demo
-      demoGroups={MANY_GROUPS}
-      initialSelected={["mc1", "mc2", "mc3"]}
-    />
+    <Demo demoGroups={MANY_GROUPS} initialSelected={["mc1", "mc2", "mc3"]} />
   ),
 };
 

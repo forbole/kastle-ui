@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from "react";
 import {
   ImageSourcePropType,
+  Platform,
   SectionList,
   StyleSheet,
   Text,
@@ -50,7 +51,10 @@ export interface SelectCoinsGroup {
   label: string;
   /** e.g. "321,154.20 KAS" */
   totalLabel: string;
-  /** Group box. When false but some of its coins are selected, it shows as partly selected. */
+  /**
+   * Group box: true when every available (not disabled) coin of the group is
+   * selected. When false but some coin is selected, it shows as partly selected.
+   */
   isSelected: boolean;
   /** Nothing selectable in this group (e.g. 0.00 KAS). */
   isDisabled?: boolean;
@@ -66,7 +70,10 @@ export interface SelectCoinsScreenProps {
   tokenImage?: ImageSourcePropType;
   /** "Select all" row text, e.g. "Total: 50 UTXOs · 321,154.20 KAS" */
   selectAllLabel: string;
-  /** "Select all" box. When false but some coin is selected, it shows as partly selected. */
+  /**
+   * "Select all" box: true when every available (not disabled) coin is
+   * selected. When false but some coin is selected, it shows as partly selected.
+   */
   isAllSelected: boolean;
   groups: SelectCoinsGroup[];
   /** Number of selected coins. Review is disabled below 2. */
@@ -116,6 +123,8 @@ interface CoinRowProps {
   onToggleCoin?: (coinId: string) => void;
 }
 
+// Rows skip re-rendering only if the parent keeps unchanged coin objects (same
+// reference) and passes a referentially stable onToggleCoin.
 // One coin inside its group card. The card is drawn row by row (left / right
 // borders on every row, the bottom border and corners on the last one) so the
 // list can be virtualized and still look like one rounded card per group.
@@ -225,7 +234,8 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
         ? minSelectionHint
         : selectedTotalLabel;
 
-  // Sort once per groups / sort change, not on every render.
+  // Sort only when groups or sort change (not on every render). `groups`
+  // usually changes on each toggle, so the sort runs again then.
   const sections = useMemo<CoinSection[]>(
     () =>
       groups.map((group) => ({
@@ -351,7 +361,7 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
         initialNumToRender={12}
         maxToRenderPerBatch={12}
         windowSize={5}
-        removeClippedSubviews
+        removeClippedSubviews={Platform.OS === "android"}
       />
 
       {/* Sticky footer */}
@@ -496,11 +506,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",
+    gap: spacing.s3,
   },
   summaryTitle: {
+    flexShrink: 0,
     color: typography.t900,
   },
+  // Takes the rest of the row and wraps when the hint is long; right-aligned so
+  // short text sits where it did before.
   summaryDetail: {
+    flex: 1,
+    textAlign: "right",
     color: typography.t500,
   },
 });

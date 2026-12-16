@@ -12,7 +12,9 @@ import {
   typography,
 } from "../../../config/theme";
 
-const Demo: React.FC<{ initialSelected: UtxoSortId }> = ({ initialSelected }) => {
+const Demo: React.FC<{ initialSelected: UtxoSortId }> = ({
+  initialSelected,
+}) => {
   const [open, setOpen] = useState(true);
   const [selectedId, setSelectedId] = useState(initialSelected);
 

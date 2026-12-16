@@ -97,12 +97,7 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
                 accessibilityLabel={option.label}
                 accessibilityState={{ selected: isSelected }}
               >
-                <Text
-                  allowFontScaling={false}
-                  style={[
-                    styles.chipLabel,
-                  ]}
-                >
+                <Text allowFontScaling={false} style={styles.chipLabel}>
                   {option.label}
                 </Text>
               </TouchableOpacity>
