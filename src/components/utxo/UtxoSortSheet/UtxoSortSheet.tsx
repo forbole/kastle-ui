@@ -101,7 +101,6 @@ export const UtxoSortSheet: React.FC<UtxoSortSheetProps> = ({
                   allowFontScaling={false}
                   style={[
                     styles.chipLabel,
-                    isSelected && styles.chipLabelSelected,
                   ]}
                 >
                   {option.label}
@@ -186,9 +185,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies["500"],
     fontSize: fontSize.md,
     fontWeight: fontWeight.medium,
-    color: typography.t950,
-  },
-  chipLabelSelected: {
     color: typography.t950,
   },
   bottomSpace: {
