@@ -11,12 +11,12 @@ import {
   typography,
 } from "../../../config/theme";
 
+// Counts are fixed per story. In UTXO/Screens/SelectCoinsScreen they follow the typing.
 const Demo: React.FC<{
   initialAmount: string;
-  previewLabel?: string;
-  isConfirmDisabled?: boolean;
-  errorLabel?: string;
-}> = ({ initialAmount, previewLabel, isConfirmDisabled, errorLabel }) => {
+  matchCount?: number;
+  matchTotalLabel?: string;
+}> = ({ initialAmount, matchCount = 0, matchTotalLabel = "0.00 KAS" }) => {
   const [open, setOpen] = useState(true);
   const [amount, setAmount] = useState(initialAmount);
 
@@ -31,7 +31,7 @@ const Demo: React.FC<{
           allowFontScaling={false}
           style={[textStyles.bodySemiboldMD, styles.triggerText]}
         >
-          Open Select by amount
+          Open Select small UTXOs
         </Text>
       </TouchableOpacity>
       <SelectByAmountSheet
@@ -39,9 +39,10 @@ const Demo: React.FC<{
         onClose={() => setOpen(false)}
         amount={amount}
         onChangeAmount={setAmount}
-        previewLabel={previewLabel}
-        isConfirmDisabled={isConfirmDisabled}
-        errorLabel={errorLabel}
+        matchCount={matchCount}
+        availableCount={50}
+        matchTotalLabel={matchTotalLabel}
+        smallestLabel="0.50 KAS"
         onConfirm={() => setOpen(false)}
       />
     </View>
@@ -68,46 +69,42 @@ const meta: Meta<typeof SelectByAmountSheet> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Amount entered: the preview line is given by the parent (48 coins below
- * 100 KAS add up to 31.20 KAS), Confirm enabled.
- */
+/** 48 UTXOs are smaller than 20 KAS and add up to 31.20 KAS. */
 export const Default: Story = {
   render: () => (
-    <Demo
-      initialAmount="100"
-      previewLabel="48 of 50 available UTXOs · 31.20 KAS"
-    />
+    <Demo initialAmount="20" matchCount={48} matchTotalLabel="31.20 KAS" />
   ),
 };
 
-/** Nothing typed yet: no preview, Confirm disabled. */
+/** Nothing typed yet: no message, button disabled. */
 export const Empty: Story = {
-  render: () => <Demo initialAmount="" isConfirmDisabled />,
+  render: () => <Demo initialAmount="" />,
 };
 
-/** Amount entered but no coin is smaller: preview shows 0, Confirm disabled. */
+/** Zero or not a number: asks for a number above 0. */
+export const InvalidInput: Story = {
+  render: () => <Demo initialAmount="0" />,
+};
+
+/** No UTXO is that small: names the smallest one, so the user knows what to type. */
 export const NoMatch: Story = {
+  render: () => <Demo initialAmount="0.1" />,
+};
+
+/** One match can be selected; the screen footer then asks for at least 2. */
+export const OneMatch: Story = {
   render: () => (
-    <Demo
-      initialAmount="0.01"
-      previewLabel="0 of 50 available UTXOs · 0.00 KAS"
-      isConfirmDisabled
-    />
+    <Demo initialAmount="0.55" matchCount={1} matchTotalLabel="0.50 KAS" />
   ),
 };
 
-/**
- * Typed amount is above the available balance: error text under the field,
- * red border, preview hidden, Confirm disabled. Design shows an alert icon
- * before the error text; this build shows text only.
- */
-export const ExceedsBalance: Story = {
+/** Larger than every UTXO: all of them match. This is a valid choice. */
+export const AllMatch: Story = {
   render: () => (
     <Demo
-      initialAmount="5000"
-      previewLabel="48 of 50 available UTXOs · 31.20 KAS"
-      errorLabel="Amount exceeds your available KAS"
+      initialAmount="500000"
+      matchCount={50}
+      matchTotalLabel="321,012.80 KAS"
     />
   ),
 };

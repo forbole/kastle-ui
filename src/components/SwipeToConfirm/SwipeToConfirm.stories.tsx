@@ -78,6 +78,12 @@ export const Loading: Story = {
   args: { isLoading: true },
 };
 
+/** Text beside the spinner, so the user can read what is happening. */
+export const LoadingWithLabel: Story = {
+  render: (args) => <Demo {...args} />,
+  args: { isLoading: true, loadingLabel: "Combining…" },
+};
+
 const LOADING_DURATION_MS = 2000;
 const COMPLETED_DURATION_MS = 1500;
 
@@ -105,11 +111,7 @@ const FlowDemo = (props: React.ComponentProps<typeof SwipeToConfirm>) => {
         ref={ref}
         onConfirm={handleConfirm}
         isLoading={flowState === "loading"}
-        title={
-          flowState === "completed"
-            ? "✓ Confirmed!"
-            : props.title
-        }
+        title={flowState === "completed" ? "✓ Confirmed!" : props.title}
       />
       <Text style={storyStyles.statusText}>
         {flowState === "idle" && "Swipe to trigger the flow"}

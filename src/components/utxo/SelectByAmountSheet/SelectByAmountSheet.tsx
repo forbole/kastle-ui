@@ -14,7 +14,6 @@ import {
   border,
   borderRadius,
   borderWidth,
-  error,
   fontFamilies,
   fontSize,
   fontWeight,
@@ -31,23 +30,29 @@ export interface SelectByAmountSheetProps {
   isOpen: boolean;
   /** Called when the backdrop, handlebar or close icon is tapped */
   onClose: () => void;
-  /** Controlled input text, e.g. "100". */
+  /** Controlled input text, e.g. "20". A size limit for one UTXO, not a total to reach. */
   amount: string;
   onChangeAmount?: (text: string) => void;
   /** Ticker shown at the right of the field. Default "KAS". */
   unitLabel?: string;
-  /** Live preview, computed by the parent, e.g. "48 of 50 available UTXOs · 31.20 KAS". */
-  previewLabel?: string;
-  /** Disables Confirm (empty amount, or no coin matches). */
-  isConfirmDisabled?: boolean;
+  /** How many available UTXOs are smaller than the amount; the parent counts them. 0 disables the button. */
+  matchCount: number;
+  /** How many UTXOs can be selected at all. When all of them match, the line reads "All 50 available UTXOs". */
+  availableCount: number;
+  /** Sum of the matching UTXOs as shown, e.g. "31.20 KAS". */
+  matchTotalLabel: string;
   /**
-   * Pass when the typed amount is above the available balance; app computes it.
-   * Shown under the field in the error colour, the field border turns red, the
-   * preview line is hidden and Confirm is disabled.
+   * The smallest available UTXO as shown, e.g. "0.50 KAS". Helps when nothing
+   * matches. Format it with enough decimals that a tiny UTXO does not read "0.00 KAS".
    */
-  errorLabel?: string;
+  smallestLabel?: string;
+  /** The parent selects the matching UTXOs (replacing the current selection) and closes the sheet. */
   onConfirm?: () => void;
 }
+
+/** "5", "5.5", "0.25" and ".5" are valid; "", "0", "abc" and "1.2.3" are not. */
+const isPositiveAmount = (text: string) =>
+  /^(\d+\.?\d*|\.\d+)$/.test(text) && parseFloat(text) > 0;
 
 export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
   isOpen,
@@ -55,12 +60,33 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
   amount,
   onChangeAmount,
   unitLabel = "KAS",
-  previewLabel,
-  isConfirmDisabled = false,
-  errorLabel,
+  matchCount,
+  availableCount,
+  matchTotalLabel,
+  smallestLabel,
   onConfirm,
 }) => {
   const [focused, setFocused] = useState(false);
+
+  const typed = amount.trim();
+  const isValid = isPositiveAmount(typed);
+  const isDisabled = !isValid || matchCount === 0;
+
+  // The line under the field. Nothing here is an error: the user only needs
+  // another number.
+  let message = "";
+  if (typed !== "" && !isValid) {
+    message = "Enter a number above 0";
+  } else if (isValid && matchCount === 0) {
+    message = `No UTXOs smaller than ${typed.replace(/\.$/, "")} ${unitLabel}.`;
+    if (smallestLabel) message += ` Your smallest is ${smallestLabel}.`;
+  } else if (isValid) {
+    const isAll = matchCount > 1 && matchCount === availableCount;
+    const found = isAll
+      ? `All ${matchCount} available UTXOs`
+      : `${matchCount} ${matchCount === 1 ? "UTXO" : "UTXOs"} found`;
+    message = `${found}, ${matchTotalLabel} in total`;
+  }
 
   // ActionSheet renders in a Modal, where KeyboardAvoidingView measures the
   // wrong frame on iOS. Track the keyboard height via Keyboard events and pad
@@ -105,7 +131,7 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
             allowFontScaling={false}
             style={[textStyles.bodySemiboldLG, styles.title]}
           >
-            Select by amount
+            Select small UTXOs
           </Text>
           <TouchableOpacity
             onPress={() => onClose()}
@@ -122,25 +148,20 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           allowFontScaling={false}
           style={[textStyles.bodyNormalSM, styles.description]}
         >
-          Selects every available UTXO smaller than this amount.
+          Select every UTXO smaller than
         </Text>
 
-        <View
-          style={[
-            styles.field,
-            focused && styles.fieldFocused,
-            errorLabel ? styles.fieldInvalid : null,
-          ]}
-        >
+        <View style={[styles.field, focused && styles.fieldFocused]}>
           <TextInput
             style={styles.fieldInput}
             value={amount}
-            onChangeText={(text) => onChangeAmount?.(text)}
+            // In some regions the decimal pad has "," instead of "."; the parent always gets ".".
+            onChangeText={(text) => onChangeAmount?.(text.replace(",", "."))}
             keyboardType="decimal-pad"
             placeholder="0"
             placeholderTextColor={typography.t400}
             allowFontScaling={false}
-            accessibilityLabel={`Amount in ${unitLabel}`}
+            accessibilityLabel={`Select every UTXO smaller than, amount in ${unitLabel}`}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
           />
@@ -152,29 +173,25 @@ export const SelectByAmountSheet: React.FC<SelectByAmountSheetProps> = ({
           </Text>
         </View>
 
-        {errorLabel ? (
-          <Text
-            allowFontScaling={false}
-            style={[textStyles.bodyNormalSM, styles.errorText]}
-            accessibilityLiveRegion="polite"
-          >
-            {errorLabel}
-          </Text>
-        ) : previewLabel ? (
-          <Text
-            allowFontScaling={false}
-            style={[textStyles.bodyNormalSM, styles.preview]}
-          >
-            {previewLabel}
-          </Text>
-        ) : null}
+        {/* Always mounted. One line is reserved; the no-match text can take two. */}
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.bodyNormalSM, styles.message]}
+          accessibilityLiveRegion="polite"
+        >
+          {message}
+        </Text>
 
         <Button
           action="primary"
           variant="solid"
           size="lg"
-          label="Confirm"
-          disabled={isConfirmDisabled || !!errorLabel}
+          label={
+            isDisabled
+              ? "Select UTXOs"
+              : `Select ${matchCount} ${matchCount === 1 ? "UTXO" : "UTXOs"}`
+          }
+          disabled={isDisabled}
           onPress={() => onConfirm?.()}
         />
       </View>
@@ -237,13 +254,6 @@ const styles = StyleSheet.create({
   fieldFocused: {
     borderColor: indicator.indicatorPrimary,
   },
-  // Same error border as Input (indicatorError); wins over focus.
-  fieldInvalid: {
-    borderColor: indicator.indicatorError,
-  },
-  errorText: {
-    color: error.e600, // same as Input's error text
-  },
   fieldInput: {
     flex: 1,
     // 44pt touch target: the input fills the field height.
@@ -257,7 +267,8 @@ const styles = StyleSheet.create({
   unit: {
     color: typography.t500,
   },
-  preview: {
+  message: {
     color: typography.t600,
+    minHeight: spacing.s5,
   },
 });

@@ -125,12 +125,14 @@ const Demo: React.FC<{
   demoGroups?: DemoGroup[];
   isReviewDisabled?: boolean;
   reviewDisabledHint?: string;
+  isReviewHintError?: boolean;
   isSelectAllDisabled?: boolean;
 }> = ({
   initialSelected,
   demoGroups = DEMO_GROUPS,
   isReviewDisabled,
   reviewDisabledHint,
+  isReviewHintError,
   isSelectAllDisabled,
 }) => {
   const [selected, setSelected] = useState<string[]>(initialSelected);
@@ -179,11 +181,12 @@ const Demo: React.FC<{
   const selectedCoins = allCoins.filter((c) => selected.includes(c.id));
   const count = selectedCoins.length;
   const total = selectedCoins.reduce((sum, c) => sum + c.kas, 0);
+  // Sample split: 80 UTXOs per transaction, one UTXO left from each.
+  const leftCount = Math.ceil(count / 80);
 
-  // Select by amount: every available coin smaller than the typed amount.
+  // Select small UTXOs: every available coin smaller than the typed amount.
   const typedAmount = Number(amountText);
   const matching = available.filter((c) => c.kas < typedAmount);
-  const hasAmount = amountText !== "" && Number.isFinite(typedAmount);
 
   return (
     <>
@@ -192,6 +195,7 @@ const Demo: React.FC<{
         sort={sort}
         isReviewDisabled={isReviewDisabled}
         reviewDisabledHint={reviewDisabledHint}
+        isReviewHintError={isReviewHintError}
         isSelectAllDisabled={isSelectAllDisabled}
         onOpenSelectByAmount={() => setIsAmountOpen(true)}
         onReview={() => setIsReviewOpen(true)}
@@ -227,17 +231,17 @@ const Demo: React.FC<{
         onClose={() => setIsAmountOpen(false)}
         amount={amountText}
         onChangeAmount={setAmountText}
-        previewLabel={
-          hasAmount
-            ? `${matching.length} of ${available.length} available UTXOs · ${fmt(sumKas(matching))} KAS`
+        matchCount={matching.length}
+        availableCount={available.length}
+        matchTotalLabel={`${fmt(sumKas(matching))} KAS`}
+        smallestLabel={
+          available.length > 0
+            ? `${fmt(Math.min(...available.map((c) => c.kas)))} KAS`
             : undefined
         }
-        isConfirmDisabled={!hasAmount || matching.length === 0}
         onConfirm={() => {
-          setMany(
-            matching.map((c) => c.id),
-            true,
-          );
+          // Replaces the current selection.
+          setSelected(matching.map((c) => c.id));
           setIsAmountOpen(false);
         }}
       />
@@ -245,7 +249,7 @@ const Demo: React.FC<{
         isOpen={isReviewOpen}
         onClose={() => setIsReviewOpen(false)}
         title="Combine UTXOs"
-        subtitle={`${count} UTXOs into 1`}
+        subtitle={`${count} UTXOs into ${leftCount}`}
         tokenImage={kaspaLogo}
         destinationLabel="To your wallet"
         destinationAddress="kaspa:qr34sx8m2v0hd7k5n9tq4wz6c3yfj8e2lpa7rgu5dx0s6kh9m45f"
@@ -253,7 +257,7 @@ const Demo: React.FC<{
           { label: "Amount", value: `${fmt(total)} KAS` },
           {
             label: "UTXOs in wallet",
-            value: `${allCoins.length} → ${allCoins.length - count + 1}`,
+            value: `${allCoins.length} → ${allCoins.length - count + leftCount}`,
           },
         ]}
         onConfirm={() => setIsReviewOpen(false)}
@@ -284,7 +288,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Three coins selected: summary shows count + total, Review enabled. Fully
- * interactive: Select by amount, Sort and Review open their sheets. The first
+ * interactive: Select small UTXOs, Sort and Review open their sheets. The first
  * group is partly selected (3 of 6 coins), so its box and the Select all box
  * show the minus state; tick every available coin and they turn to a check.
  */
@@ -336,13 +340,25 @@ export const AllAvailableSelected: Story = {
   ),
 };
 
-/** The parent blocks Review (here: too many inputs) and shows its own hint; Select all is disabled. */
-export const ReviewBlockedByParent: Story = {
+/** The parent blocks Review because the fee costs more than the UTXOs are worth. */
+export const FeeHigherThanAmount: Story = {
   render: () => (
     <Demo
-      initialSelected={["c1", "c3", "c4"]}
+      initialSelected={["c3", "c5", "c8"]}
       isReviewDisabled
-      reviewDisabledHint="Too many UTXOs for one transaction"
+      reviewDisabledHint="Fee is higher than the amount"
+      isReviewHintError
+    />
+  ),
+};
+
+/** The fee estimate is still loading: the parent blocks Review and Select all for a moment. */
+export const EstimatingFee: Story = {
+  render: () => (
+    <Demo
+      initialSelected={["c3", "c5", "c8"]}
+      isReviewDisabled
+      reviewDisabledHint="Estimating fee…"
       isSelectAllDisabled
     />
   ),
