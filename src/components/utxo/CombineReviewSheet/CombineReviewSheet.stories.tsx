@@ -159,10 +159,29 @@ export const MultipleAddresses: Story = {
   args: { ...Advanced.args, addressCount: 3 },
 };
 
-/** Swipe done, waiting for the network: the swipe control shows its spinner. */
+/** Swipe done, waiting for the network: spinner and "Combining…". */
 export const Confirming: Story = {
   ...Simple,
   args: { ...Simple.args, isConfirming: true },
+};
+
+/**
+ * 200 UTXOs need 3 transactions, so 3 are left; "Combining (1/3)…". Only the
+ * counts are adjusted: the amount and the fee stay the 48-UTXO sample.
+ */
+export const ConfirmingSeveralTransactions: Story = {
+  ...Simple,
+  args: {
+    ...Simple.args,
+    subtitle: "200 small UTXOs into 3",
+    rows: (Simple.args?.rows ?? []).map((row) =>
+      row.label === "UTXOs in wallet"
+        ? { ...row, value: "205 → 8", subValue: "197 fewer after this" }
+        : row,
+    ),
+    isConfirming: true,
+    progress: { current: 1, total: 3 },
+  },
 };
 
 /** The parent blocks the swipe (e.g. fee not ready): dimmed and not draggable. */

@@ -13,6 +13,7 @@ import {
   border,
   borderRadius,
   borderWidth,
+  error,
   fontFamilies,
   fontWeight,
   spacing,
@@ -80,8 +81,8 @@ export interface SelectCoinsScreenProps {
   selectedCount: number;
   /**
    * Parent-side reason to disable Review on top of the 2-coin minimum (OR-ed
-   * with it): too many inputs for one transaction, fee above the amount, fee
-   * estimate still loading.
+   * with it): fee above the amount, fee estimate still loading. There is no
+   * upper limit on the selection: a large combine is split into transactions.
    */
   isReviewDisabled?: boolean;
   /**
@@ -89,6 +90,11 @@ export interface SelectCoinsScreenProps {
    * Takes priority over `minSelectionHint`. Ignored when not set.
    */
   reviewDisabledHint?: string;
+  /**
+   * Shows `reviewDisabledHint` in the invalid color. Set it when the user has
+   * to change the selection (fee above the amount), not while waiting.
+   */
+  isReviewHintError?: boolean;
   /** Dims and blocks the "Select all" row (e.g. while amounts are loading). */
   isSelectAllDisabled?: boolean;
   /** e.g. "3 UTXOs selected" */
@@ -213,6 +219,7 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   selectedCount,
   isReviewDisabled: isReviewDisabledByParent = false,
   reviewDisabledHint,
+  isReviewHintError = false,
   isSelectAllDisabled = false,
   selectedLabel,
   selectedTotalLabel,
@@ -227,12 +234,12 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
 }) => {
   const isBelowMinimum = selectedCount < MIN_SELECTED_COINS;
   const isReviewDisabled = isBelowMinimum || isReviewDisabledByParent;
-  const detailLabel =
-    isReviewDisabledByParent && reviewDisabledHint
-      ? reviewDisabledHint
-      : isBelowMinimum
-        ? minSelectionHint
-        : selectedTotalLabel;
+  const isParentHintShown = isReviewDisabledByParent && !!reviewDisabledHint;
+  const detailLabel = isParentHintShown
+    ? reviewDisabledHint
+    : isBelowMinimum
+      ? minSelectionHint
+      : selectedTotalLabel;
 
   // Sort only when groups or sort change (not on every render). `groups`
   // usually changes on each toggle, so the sort runs again then.
@@ -299,7 +306,7 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
             action="primary"
             variant="transparent"
             size="sm"
-            label="Select by amount"
+            label="Select small UTXOs"
             onPress={() => onOpenSelectByAmount?.()}
           />
         </View>
@@ -375,7 +382,13 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
           </Text>
           <Text
             allowFontScaling={false}
-            style={[textStyles.bodyNormalSM, styles.summaryDetail]}
+            style={[
+              textStyles.bodyNormalSM,
+              styles.summaryDetail,
+              isParentHintShown &&
+                isReviewHintError &&
+                styles.summaryDetailError,
+            ]}
           >
             {detailLabel}
           </Text>
@@ -518,5 +531,8 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "right",
     color: typography.t500,
+  },
+  summaryDetailError: {
+    color: error.e600,
   },
 });

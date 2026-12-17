@@ -54,7 +54,10 @@ export interface CombineReviewSheetProps {
   onClose: () => void;
   /** Header title, e.g. "Combine UTXOs". */
   title: string;
-  /** Header line under the title, e.g. "48 small UTXOs into 1". */
+  /**
+   * Header line under the title, e.g. "48 small UTXOs into 1". A combine split
+   * into several transactions leaves more than one, e.g. "200 UTXOs into 3".
+   */
   subtitle: string;
   /** Token logo in the header (Kaspa). */
   tokenImage?: ImageSourcePropType;
@@ -75,9 +78,15 @@ export interface CombineReviewSheetProps {
   rawDetails?: string;
   /** Swipe label. */
   swipeTitle?: string;
-  /** Show the swipe control's loading state once confirmed. */
+  /** Once confirmed: the swipe control shows a spinner and "Combining…". */
   isConfirming?: boolean;
-  /** Disables the swipe (dimmed, no drag), e.g. fee not ready or too many inputs. */
+  /**
+   * Where a combine split into several transactions is now; `current` counts
+   * from 1. While `isConfirming` it reads "Combining (1/3)…". Leave it out for
+   * one transaction.
+   */
+  progress?: { current: number; total: number };
+  /** Disables the swipe (dimmed, no drag), e.g. fee not ready. */
   isSwipeDisabled?: boolean;
   /** Swipe completed. */
   onConfirm?: () => void;
@@ -106,6 +115,7 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
   rawDetails,
   swipeTitle = "Swipe to Combine",
   isConfirming = false,
+  progress,
   isSwipeDisabled = false,
   onConfirm,
 }) => {
@@ -296,6 +306,11 @@ export const CombineReviewSheet: React.FC<CombineReviewSheetProps> = ({
             title={swipeTitle}
             onConfirm={() => onConfirm?.()}
             isLoading={isConfirming}
+            loadingLabel={
+              progress && progress.total > 1
+                ? `Combining (${progress.current}/${progress.total})…`
+                : "Combining…"
+            }
             isDisabled={isSwipeDisabled}
           />
         </View>
