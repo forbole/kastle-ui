@@ -56,6 +56,8 @@ export interface NotificationBannerProps {
 
 /** Width of the Figma frame the banner is drawn in. */
 const FIGMA_FRAME_WIDTH = 393;
+/** Widest the bleed art gets, so tablets don't upscale and crop the graphic. */
+const MAX_BLEED_ART_WIDTH = 442;
 
 /**
  * Shared home/explore notification banner (Figma component set
@@ -80,6 +82,10 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
   // extra width goes to the graphic's zone and the copy keeps its Figma width
   const extra = Math.max(0, Math.round(width - FIGMA_FRAME_WIDTH));
   const copyGap = styles.bleedRow.gap + extra;
+  // On narrower screens the graphic keeps its size while the banner shrinks, so
+  // it slides further past the right edge to stay clear of the copy
+  const missing = Math.max(0, FIGMA_FRAME_WIDTH - width);
+  const artShift = Math.min(22, Math.round(missing * 0.45));
 
   const copy = (
     <View style={styles.content}>
@@ -145,12 +151,27 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
         />
       ) : null}
       {image && bleed ? (
-        <Image
-          source={image}
-          style={styles.bleedImage}
-          contentFit="cover"
-          contentPosition="right"
-        />
+        <View
+          style={[styles.bleedArt, { right: styles.bleedArt.right - artShift }]}
+        >
+          {width > MAX_BLEED_ART_WIDTH ? (
+            // Past the art's cap, its plain left half continues it, mirrored so
+            // the two meet on the same pixels
+            <View style={styles.bleedContinuation}>
+              <Image
+                source={image}
+                style={styles.bleedContinuationImage}
+                contentFit="fill"
+              />
+            </View>
+          ) : null}
+          <Image
+            source={image}
+            style={styles.bleedImage}
+            contentFit="cover"
+            contentPosition="right"
+          />
+        </View>
       ) : null}
 
       {bleed ? (
@@ -192,12 +213,27 @@ const styles = StyleSheet.create({
   },
   // Figma "banner-background image": bleeds past every edge. Pinned to the edges,
   // not sized, so it still covers when the copy makes the banner taller
-  bleedImage: {
+  bleedArt: {
     position: "absolute",
     top: -1,
     right: -6,
     bottom: -1,
     left: -6,
+    flexDirection: "row",
+  },
+  bleedImage: {
+    width: "100%",
+    maxWidth: MAX_BLEED_ART_WIDTH,
+    height: "100%",
+  },
+  bleedContinuation: {
+    flex: 1,
+    overflow: "hidden",
+    transform: [{ scaleX: -1 }],
+  },
+  bleedContinuationImage: {
+    width: "200%",
+    height: "100%",
   },
   coverImage: {
     opacity: 0.5,
