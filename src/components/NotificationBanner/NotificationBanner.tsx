@@ -27,7 +27,8 @@ import {
  * full width (the explore banners).
  * `bleedRight` — the image covers the whole banner with its graphic pinned to the
  * right edge, and the copy reserves a zone for that graphic (the home
- * Protections banner).
+ * Protections banner). The left half of the image must be plain: on wide
+ * screens it is mirrored to continue the art past its maximum width.
  */
 export type NotificationBannerArt = "cover" | "bleedRight";
 
@@ -156,7 +157,7 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
         >
           {width > MAX_BLEED_ART_WIDTH ? (
             // Past the art's cap, its plain left half continues it, mirrored so
-            // the two meet on the same pixels
+            // the two meet on the same edge column
             <View style={styles.bleedContinuation}>
               <Image
                 source={image}
@@ -220,6 +221,7 @@ const styles = StyleSheet.create({
     bottom: -1,
     left: -6,
     flexDirection: "row",
+    justifyContent: "flex-end",
   },
   bleedImage: {
     width: "100%",
