@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ImageBackground,
   ImageSourcePropType,
+  useWindowDimensions,
 } from "react-native";
 import { Image } from "expo-image";
 import { X } from "lucide-react-native";
@@ -53,6 +54,9 @@ export interface NotificationBannerProps {
   onPress?: () => void;
 }
 
+/** Width of the Figma frame the banner is drawn in. */
+const FIGMA_FRAME_WIDTH = 393;
+
 /**
  * Shared home/explore notification banner (Figma component set
  * "Notification Container"). One layout, two artwork modes + a close toggle,
@@ -70,7 +74,12 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
   onPressDismiss,
   onPress,
 }) => {
+  const { width } = useWindowDimensions();
   const bleed = art === "bleedRight";
+  // The art scales with the banner, so on screens wider than Figma's frame the
+  // extra width goes to the graphic's zone and the copy keeps its Figma width
+  const extra = Math.max(0, Math.round(width - FIGMA_FRAME_WIDTH));
+  const copyGap = styles.bleedRow.gap + extra;
 
   const copy = (
     <View style={styles.content}>
@@ -145,8 +154,8 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
       ) : null}
 
       {bleed ? (
-        // [icon + copy] · 46 gap (the graphic's zone) · close
-        <View style={styles.bleedRow}>
+        // [icon + copy] · 46+ gap (the graphic's zone) · close
+        <View style={[styles.bleedRow, { gap: copyGap }]}>
           {left}
           <View style={styles.dismissColumn}>{close}</View>
         </View>
