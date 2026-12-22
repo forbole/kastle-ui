@@ -24,8 +24,9 @@ import {
 /**
  * `cover` — the image is a faded full-bleed background and the copy runs the
  * full width (the explore banners).
- * `bleedRight` — a graphic hugs the right edge and the copy reserves a zone so
- * it never runs over it (the home Protections banner).
+ * `bleedRight` — the image covers the whole banner with its graphic pinned to the
+ * right edge, and the copy reserves a zone for that graphic (the home
+ * Protections banner).
  */
 export type NotificationBannerArt = "cover" | "bleedRight";
 
@@ -125,7 +126,7 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
       activeOpacity={0.9}
       disabled={!onPress}
     >
-      {/* Cover art is a faded full background; bleed art hugs the right edge */}
+      {/* Cover art is a faded full background; bleed art fills it, pinned right */}
       {image && !bleed ? (
         <ImageBackground
           source={image}
@@ -138,7 +139,7 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
         <Image
           source={image}
           style={styles.bleedImage}
-          contentFit="contain"
+          contentFit="cover"
           contentPosition="right"
         />
       ) : null}
@@ -180,12 +181,14 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s2,
     paddingLeft: spacing.s4,
   },
+  // Figma "banner-background image": bleeds past every edge. Pinned to the edges,
+  // not sized, so it still covers when the copy makes the banner taller
   bleedImage: {
     position: "absolute",
+    top: -1,
     right: -6,
-    top: 0,
-    width: 364,
-    height: 118,
+    bottom: -1,
+    left: -6,
   },
   coverImage: {
     opacity: 0.5,
