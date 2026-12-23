@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ImageBackground,
   ImageSourcePropType,
+  useWindowDimensions,
 } from "react-native";
 import { Image } from "expo-image";
 import { X } from "lucide-react-native";
@@ -24,8 +25,10 @@ import {
 /**
  * `cover` — the image is a faded full-bleed background and the copy runs the
  * full width (the explore banners).
- * `bleedRight` — a graphic hugs the right edge and the copy reserves a zone so
- * it never runs over it (the home Protections banner).
+ * `bleedRight` — the image covers the whole banner with its graphic pinned to the
+ * right edge, and the copy reserves a zone for that graphic (the home
+ * Protections banner). The left half of the image must be plain: on wide
+ * screens it is mirrored to continue the art past its maximum width.
  */
 export type NotificationBannerArt = "cover" | "bleedRight";
 
@@ -52,6 +55,11 @@ export interface NotificationBannerProps {
   onPress?: () => void;
 }
 
+/** Width of the Figma frame the banner is drawn in. */
+const FIGMA_FRAME_WIDTH = 393;
+/** Widest the bleed art gets, so tablets don't upscale and crop the graphic. */
+const MAX_BLEED_ART_WIDTH = 442;
+
 /**
  * Shared home/explore notification banner (Figma component set
  * "Notification Container"). One layout, two artwork modes + a close toggle,
@@ -69,7 +77,16 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
   onPressDismiss,
   onPress,
 }) => {
+  const { width } = useWindowDimensions();
   const bleed = art === "bleedRight";
+  // The art scales with the banner, so on screens wider than Figma's frame the
+  // extra width goes to the graphic's zone and the copy keeps its Figma width
+  const extra = Math.max(0, Math.round(width - FIGMA_FRAME_WIDTH));
+  const copyGap = styles.bleedRow.gap + extra;
+  // On narrower screens the graphic keeps its size while the banner shrinks, so
+  // it slides further past the right edge to stay clear of the copy
+  const missing = Math.max(0, FIGMA_FRAME_WIDTH - width);
+  const artShift = Math.min(22, Math.round(missing * 0.45));
 
   const copy = (
     <View style={styles.content}>
@@ -125,7 +142,7 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
       activeOpacity={0.9}
       disabled={!onPress}
     >
-      {/* Cover art is a faded full background; bleed art hugs the right edge */}
+      {/* Cover art is a faded full background; bleed art fills it, pinned right */}
       {image && !bleed ? (
         <ImageBackground
           source={image}
@@ -135,17 +152,32 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
         />
       ) : null}
       {image && bleed ? (
-        <Image
-          source={image}
-          style={styles.bleedImage}
-          contentFit="contain"
-          contentPosition="right"
-        />
+        <View
+          style={[styles.bleedArt, { right: styles.bleedArt.right - artShift }]}
+        >
+          {width > MAX_BLEED_ART_WIDTH ? (
+            // Past the art's cap, its plain left half continues it, mirrored so
+            // the two meet on the same edge column
+            <View style={styles.bleedContinuation}>
+              <Image
+                source={image}
+                style={styles.bleedContinuationImage}
+                contentFit="fill"
+              />
+            </View>
+          ) : null}
+          <Image
+            source={image}
+            style={styles.bleedImage}
+            contentFit="cover"
+            contentPosition="right"
+          />
+        </View>
       ) : null}
 
       {bleed ? (
-        // [icon + copy] · 46 gap (the graphic's zone) · close
-        <View style={styles.bleedRow}>
+        // [icon + copy] · 46+ gap (the graphic's zone) · close
+        <View style={[styles.bleedRow, { gap: copyGap }]}>
           {left}
           <View style={styles.dismissColumn}>{close}</View>
         </View>
@@ -180,12 +212,30 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s2,
     paddingLeft: spacing.s4,
   },
-  bleedImage: {
+  // Figma "banner-background image": bleeds past every edge. Pinned to the edges,
+  // not sized, so it still covers when the copy makes the banner taller
+  bleedArt: {
     position: "absolute",
+    top: -1,
     right: -6,
-    top: 0,
-    width: 364,
-    height: 118,
+    bottom: -1,
+    left: -6,
+    flexDirection: "row",
+    justifyContent: "flex-end",
+  },
+  bleedImage: {
+    width: "100%",
+    maxWidth: MAX_BLEED_ART_WIDTH,
+    height: "100%",
+  },
+  bleedContinuation: {
+    flex: 1,
+    overflow: "hidden",
+    transform: [{ scaleX: -1 }],
+  },
+  bleedContinuationImage: {
+    width: "200%",
+    height: "100%",
   },
   coverImage: {
     opacity: 0.5,
