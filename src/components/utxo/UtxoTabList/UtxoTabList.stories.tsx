@@ -1,10 +1,15 @@
 import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { UtxoTabList } from "./UtxoTabList";
 import { CombineCoinsBanner } from "../CombineCoinsBanner";
 import { HowCoinsWorkSheet } from "../HowCoinsWorkSheet";
-import { background, spacing } from "../../../config/theme";
+import {
+  background,
+  spacing,
+  textStyles,
+  typography,
+} from "../../../config/theme";
 
 const meta: Meta<typeof UtxoTabList> = {
   title: "Home/Components/UtxoTabList",
@@ -12,6 +17,9 @@ const meta: Meta<typeof UtxoTabList> = {
   parameters: {
     backgrounds: { default: "kastle" },
     viewport: { defaultViewport: "iphone14" },
+    // `.storybook/preview.ts` injects an action into every `on*` prop, which
+    // would set `onPressCoin` and make the static stories pressable. Opt out.
+    actions: { argTypesRegex: null },
   },
   decorators: [
     (Story) => (
@@ -43,6 +51,22 @@ const BannerWithSheet: React.FC = () => {
         onPrimaryPress={() => setIsOpen(false)}
       />
     </>
+  );
+};
+
+/** Records the last pressed coin id. The line above the list is story-only text. */
+const PressableDemo = (args: React.ComponentProps<typeof UtxoTabList>) => {
+  const [lastPressedId, setLastPressedId] = useState<string>();
+  return (
+    <View style={styles.demo}>
+      <Text
+        allowFontScaling={false}
+        style={[textStyles.bodyNormalSM, styles.demoText]}
+      >
+        Last pressed id: {lastPressedId ?? "none"}
+      </Text>
+      <UtxoTabList {...args} onPressCoin={setLastPressedId} />
+    </View>
   );
 };
 
@@ -103,6 +127,12 @@ export const SortedSmallest: Story = {
   args: { ...Default.args, sort: "smallest" },
 };
 
+/** `onPressCoin` set: every row is a button that reports its coin id. Same look as Default. */
+export const PressableRows: Story = {
+  render: (args) => <PressableDemo {...args} />,
+  args: { ...Default.args },
+};
+
 /** One UTXO: nothing to combine, so no banner. Same card. */
 export const SingleCoin: Story = {
   args: {
@@ -131,5 +161,11 @@ const styles = StyleSheet.create({
   decorator: {
     padding: spacing.s5,
     backgroundColor: background.bg0,
+  },
+  demo: {
+    gap: spacing.s3,
+  },
+  demoText: {
+    color: typography.t600,
   },
 });

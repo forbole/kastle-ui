@@ -1,5 +1,11 @@
 import React, { useMemo } from "react";
-import { ImageSourcePropType, StyleSheet, Text, View } from "react-native";
+import {
+  ImageSourcePropType,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import {
   border,
   borderRadius,
@@ -54,9 +60,19 @@ export interface UtxoTabListProps {
    * Same ids as UtxoSortSheet; pass the id the sheet has ticked.
    */
   sort?: UtxoSortId;
+  /** When set, every coin row is pressable and reports its id (e.g. open Select UTXOs with that row ticked). */
+  onPressCoin?: (id: string) => void;
 }
 
 const KASPA_LOGO = require("../../../../assets/kaspa-logo.png");
+
+/** Same words as the UtxoCoinRow badges, for the pressable row's screen reader label. */
+const STATUS_LABEL: Record<UtxoCoinStatus, string> = {
+  available: "Available",
+  pending: "Pending",
+  maturing: "Maturing",
+  "in-use": "In use",
+};
 
 const EMPTY_TITLE = "No UTXOs yet";
 const EMPTY_DESCRIPTION = "Receive KAS to see your UTXOs here.";
@@ -66,6 +82,7 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({
   banner,
   tokenImage = KASPA_LOGO,
   sort = DEFAULT_UTXO_SORT,
+  onPressCoin,
 }) => {
   const sortedCoins = useMemo(() => sortUtxos(coins, sort), [coins, sort]);
 
@@ -92,8 +109,8 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({
     <View style={styles.container}>
       {banner}
       <View style={styles.card}>
-        {sortedCoins.map((coin, index) => (
-          <View key={coin.id} style={index > 0 && styles.divider}>
+        {sortedCoins.map((coin, index) => {
+          const row = (
             <UtxoCoinRow
               tokenImage={tokenImage}
               amount={coin.amount}
@@ -101,8 +118,29 @@ export const UtxoTabList: React.FC<UtxoTabListProps> = ({
               date={coin.date}
               status={coin.status}
             />
-          </View>
-        ))}
+          );
+          return (
+            <View key={coin.id} style={index > 0 && styles.divider}>
+              {onPressCoin ? (
+                <Pressable
+                  onPress={() => onPressCoin(coin.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={[
+                    `Select ${coin.amount}`,
+                    coin.date,
+                    coin.status && STATUS_LABEL[coin.status],
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                >
+                  {row}
+                </Pressable>
+              ) : (
+                row
+              )}
+            </View>
+          );
+        })}
       </View>
     </View>
   );
