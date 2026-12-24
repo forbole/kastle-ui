@@ -28,7 +28,7 @@ export interface DetailTableRow {
   emphasis?: boolean;
   /** Renders an ⓘ after the label; the whole row becomes the tap target. */
   onPressInfo?: () => void;
-  /** Address rows: a copy icon after the value. */
+  /** Address rows: a copy icon before the value. */
   onPressCopy?: () => void;
   /** Address rows: an external-link icon after the value. */
   onPressExternal?: () => void;
@@ -44,8 +44,12 @@ export interface DetailTableProps {
  * the neighbouring row's targets). Horizontally the three zones share the row,
  * so each side is budgeted against the gap it grows into:
  *
- *   layout: | pad 16 | label ⓘ | gap 16 | value copy | gap 8 | ↗ | pad 16 |
- *   slop:     ←16 label      8→  ←8 copy            0→  ←8 ext      16→
+ *   layout: | pad 16 | label ⓘ | gap 16 | copy value | gap 8 | ↗ | pad 16 |
+ *   slop:     ←16 label      8→  ←8 copy+value      0→  ←8 ext      16→
+ *
+ * The copy icon sits LEFT of the address and ↗ RIGHT of it (Figma Vault Details
+ * 13408:283306), so the two icons are a whole address apart instead of 8px
+ * touching (UAT sticky 155:192). Copy + value is one tap target.
  *
  * label.right + copy.left = 16 = row gap, copy.right + ext.left = 8 =
  * valueLine gap: the zones meet edge to edge, never overlap. The card clips
@@ -151,8 +155,8 @@ export const DetailTable: React.FC<DetailTableProps> = ({ rows }) => (
           hitSlop={COPY_HIT_SLOP}
           activeOpacity={0.7}
         >
-          {valueText}
           <Copy size={16} color={colors.textSecondary} strokeWidth={2} />
+          {valueText}
         </TouchableOpacity>
       ) : (
         valueText

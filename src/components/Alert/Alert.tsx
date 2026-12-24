@@ -22,10 +22,21 @@ export interface AlertProps {
   children: React.ReactNode;
   icon?: React.ReactNode;
   showIcon?: boolean;
+  /**
+   * Opt-in vault look (Figma 13491:966626): an info alert fills with the soft
+   * background tint. Default off, so existing screens render as before. Only
+   * affects `severity="info"`.
+   */
+  soft?: boolean;
+  /**
+   * Opt-in: body text at full opacity instead of 60% (vault Figma 12757:304731
+   * and 13491:966626). Default off. Applies to every severity.
+   */
+  strongBody?: boolean;
 }
 
-// TODO(Nicole): re-apply vault-specific StatusPill/Alert styling in a scoped (opt-in) way
-// (vault Figma wants the soft-background info tint and a full-opacity body).
+// Alert: done via the opt-in `soft` and `strongBody` props (vault create
+// steps, UAT F12).
 const SEVERITY_CONFIG: Record<
   AlertSeverity,
   { bg: string; border: string; text: string; icon: typeof Info }
@@ -62,8 +73,13 @@ export const Alert: React.FC<AlertProps> = ({
   children,
   icon,
   showIcon = true,
+  soft = false,
+  strongBody = false,
 }) => {
-  const config = SEVERITY_CONFIG[severity];
+  const isSoftInfo = soft && severity === "info";
+  const config = isSoftInfo
+    ? { ...SEVERITY_CONFIG.info, bg: infoColors.softBackground }
+    : SEVERITY_CONFIG[severity];
   const DefaultIcon = config.icon;
 
   return (
@@ -92,7 +108,11 @@ export const Alert: React.FC<AlertProps> = ({
         {typeof children === "string" ? (
           <Text
             allowFontScaling={false}
-            style={[styles.body, { color: config.text }]}
+            style={[
+              styles.body,
+              { color: config.text },
+              strongBody && styles.bodyStrong,
+            ]}
           >
             {children}
           </Text>
@@ -124,5 +144,8 @@ const styles = StyleSheet.create({
   body: {
     ...textStyles.bodyNormalSM,
     opacity: 0.6,
+  },
+  bodyStrong: {
+    opacity: 1,
   },
 });

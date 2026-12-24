@@ -95,7 +95,13 @@ export const CreateVaultRecoveryStep: React.FC<
             input above */}
         <View style={styles.alerts}>
           {alerts.map((alert, i) => (
-            <Alert key={i} severity={alert.severity ?? "info"} title={alert.title}>
+            <Alert
+              key={i}
+              severity={alert.severity ?? "info"}
+              title={alert.title}
+              soft
+              strongBody
+            >
               {alert.body}
             </Alert>
           ))}
