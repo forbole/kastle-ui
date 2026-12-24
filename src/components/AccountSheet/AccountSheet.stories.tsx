@@ -87,9 +87,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    // 10pt right padding puts the button's glyph on the 20pt screen margin.
     paddingLeft: spacing.s2_5,
-    paddingRight: spacing.s2_5,
+    // 8pt right padding puts the button's visible circle on the 20pt margin.
+    paddingRight: spacing.s2,
     paddingVertical: spacing.s2,
   },
   back: {
