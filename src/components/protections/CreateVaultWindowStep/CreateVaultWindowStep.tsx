@@ -123,7 +123,11 @@ export const CreateVaultWindowStep: React.FC<CreateVaultWindowStepProps> = ({
         </View>
 
         {alert ? (
-          <Alert severity={alert.severity ?? "info"} title={alert.title}>
+          <Alert
+            severity={alert.severity ?? "info"}
+            title={alert.title}
+            strongBody
+          >
             {alert.body}
           </Alert>
         ) : null}
