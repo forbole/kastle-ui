@@ -1,0 +1,89 @@
+import React, { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
+import { StyleSheet, Text, View } from "react-native";
+import { ChevronLeft } from "lucide-react-native";
+import { AccountButton } from "../AccountButton";
+import { AccountSheet, type AccountSheetProps } from "./AccountSheet";
+import {
+  background,
+  spacing,
+  textStyles,
+  typography,
+} from "../../config/theme";
+
+/** A screen header with the account button, which opens and reopens the sheet. */
+const SheetDemo = (args: AccountSheetProps) => {
+  const [isOpen, setIsOpen] = useState(true);
+  return (
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <View style={styles.back}>
+          <ChevronLeft size={24} color={typography.t900} />
+        </View>
+        <Text
+          allowFontScaling={false}
+          style={[textStyles.headingMD, styles.title]}
+        >
+          Screen title
+        </Text>
+        <AccountButton onPress={() => setIsOpen(true)} />
+      </View>
+      <AccountSheet
+        {...args}
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+      />
+    </View>
+  );
+};
+
+const meta: Meta<typeof AccountSheet> = {
+  title: "Components/AccountSheet",
+  component: AccountSheet,
+  tags: ["unverified"],
+  parameters: { layout: "fullscreen" },
+  args: {
+    isOpen: false,
+    onClose: () => {},
+    accountName: "Account 1",
+    address:
+      "kaspa:qpsamplesamplesamplesamplesamplesamplesamplesamplesample00001",
+  },
+  render: (args) => <SheetDemo {...args} />,
+};
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const LongName: Story = {
+  args: {
+    accountName: "My long-term savings account for the family house fund",
+  },
+};
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    minHeight: 600,
+    backgroundColor: background.bg0,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: spacing.s2_5,
+    // 8pt right padding puts the button's visible circle on the 20pt margin.
+    paddingRight: spacing.s2,
+    paddingVertical: spacing.s2,
+  },
+  back: {
+    width: spacing.s11,
+    alignItems: "center",
+  },
+  title: {
+    flex: 1,
+    textAlign: "center",
+    color: typography.t900,
+  },
+});
