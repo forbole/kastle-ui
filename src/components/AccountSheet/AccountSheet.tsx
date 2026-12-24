@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     color: typography.t600,
   },
   divider: {
-    height: 1,
+    height: borderWidth.bw1,
     backgroundColor: border.b400,
   },
   addressRow: {
