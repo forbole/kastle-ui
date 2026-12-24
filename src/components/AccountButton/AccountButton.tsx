@@ -14,8 +14,8 @@ export interface AccountButtonProps {
 
 /**
  * Header action showing which account is in use: a 24pt glyph centred in a
- * 44×44 tap area. The glyph sits 10pt inside the box, so a header that wants
- * the glyph on the 20pt screen margin pads its right side by 10pt.
+ * 44×44 tap area. In a header, pad the right side by 8pt, which puts the
+ * visible circle on the 20pt margin.
  */
 export const AccountButton: React.FC<AccountButtonProps> = ({
   onPress,
