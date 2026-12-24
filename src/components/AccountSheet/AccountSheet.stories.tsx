@@ -48,10 +48,7 @@ const meta: Meta<typeof AccountSheet> = {
   args: {
     isOpen: false,
     onClose: () => {},
-    onPressCopy: () => {},
     accountName: "Account 1",
-    walletName: "Recovery phrase 1",
-    contextLine: "This account pays for this vault.",
     address:
       "kaspa:qpsamplesamplesamplesamplesamplesamplesamplesamplesample00001",
   },
@@ -67,10 +64,6 @@ export const LongName: Story = {
   args: {
     accountName: "My long-term savings account for the family house fund",
   },
-};
-
-export const NoWalletName: Story = {
-  args: { walletName: undefined },
 };
 
 /** Sheet starts closed: tap the header button to open it. */
