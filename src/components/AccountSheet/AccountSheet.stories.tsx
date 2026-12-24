@@ -12,11 +12,8 @@ import {
 } from "../../config/theme";
 
 /** A screen header with the account button, which opens and reopens the sheet. */
-const SheetDemo = ({
-  isInitiallyOpen,
-  ...args
-}: AccountSheetProps & { isInitiallyOpen: boolean }) => {
-  const [isOpen, setIsOpen] = useState(isInitiallyOpen);
+const SheetDemo = (args: AccountSheetProps) => {
+  const [isOpen, setIsOpen] = useState(true);
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
@@ -52,7 +49,7 @@ const meta: Meta<typeof AccountSheet> = {
     address:
       "kaspa:qpsamplesamplesamplesamplesamplesamplesamplesamplesample00001",
   },
-  render: (args) => <SheetDemo {...args} isInitiallyOpen />,
+  render: (args) => <SheetDemo {...args} />,
 };
 
 export default meta;
@@ -64,11 +61,6 @@ export const LongName: Story = {
   args: {
     accountName: "My long-term savings account for the family house fund",
   },
-};
-
-/** Sheet starts closed: tap the header button to open it. */
-export const InHeader: Story = {
-  render: (args) => <SheetDemo {...args} isInitiallyOpen={false} />,
 };
 
 const styles = StyleSheet.create({
