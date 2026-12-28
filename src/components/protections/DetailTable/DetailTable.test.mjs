@@ -40,6 +40,13 @@ test("address row label / ⓘ is ≥44×44 (width: before label text)", () => {
   assert.ok(box.width >= MIN_TAP, `width lower bound ${box.width}`);
 });
 
+test("address row: copy icon comes first, then the value, then the ↗ target (Figma 13408:283306)", () => {
+  assert.equal(copy.children[0].type, "Copy");
+  assert.equal(copy.children[1].type, "Text");
+  assert.equal(valueLine.children[0], copy);
+  assert.equal(valueLine.children[1], ext);
+});
+
 test("address row value + copy is ≥44 high (width = 32 + value text, not measurable here)", () => {
   const lineH = lineHeightOf(copy);
   const content = { width: 0, height: Math.max(lineH, iconOf(copy, "Copy")) };

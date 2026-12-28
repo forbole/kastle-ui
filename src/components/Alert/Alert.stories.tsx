@@ -33,6 +33,17 @@ export const Info: Story = {
   },
 };
 
+/** Info, soft tint (opt-in, vault Figma 13491:966626): brighter fill, full-opacity body */
+export const InfoSoft: Story = {
+  args: {
+    severity: "info",
+    soft: true,
+    strongBody: true,
+    children:
+      "This address is locked in at creation. You'll use it for emergency clawback (instant) or normal withdrawal (after delay expires).",
+  },
+};
+
 /** Warning */
 export const Warning: Story = {
   args: {
