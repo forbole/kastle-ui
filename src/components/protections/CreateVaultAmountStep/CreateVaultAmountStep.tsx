@@ -52,6 +52,8 @@ const COMPACT_WINDOW_HEIGHT = 700;
 
 /** Figma ".Vault fee row" height. */
 const FEE_ROW_HEIGHT = 50;
+/** Figma: space between the info link's row and the fee line. */
+const FEE_ROW_GAP = spacing.s3_5;
 
 export interface CreateVaultAmountStepProps {
   /** Amount string (controlled). */
@@ -194,7 +196,7 @@ export const CreateVaultAmountStep: React.FC<CreateVaultAmountStepProps> = ({
           CTA, so only the validation error uses the bar's message slot. */}
       {showInfoLink ? (
         <TouchableOpacity
-          style={styles.infoRow}
+          style={[styles.infoRow, !!estimatedFees && styles.infoRowAboveFee]}
           onPress={() => setInfoOpen(true)}
           disabled={!infoSheet}
           activeOpacity={0.7}
@@ -276,7 +278,7 @@ const styles = StyleSheet.create({
   // Holds the fee line's place until it shows, so the amount doesn't move when
   // the first digit is typed. A small phone swaps the info link for it instead.
   displayFeeReserve: {
-    paddingBottom: FEE_ROW_HEIGHT,
+    paddingBottom: FEE_ROW_HEIGHT + FEE_ROW_GAP,
   },
   amountRow: {
     flexDirection: "row",
@@ -348,6 +350,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
     paddingVertical: spacing.s4,
     paddingHorizontal: spacing.s5,
+  },
+  infoRowAboveFee: {
+    marginBottom: FEE_ROW_GAP,
   },
   infoLabel: {
     ...textStyles.bodyNormalSM,
