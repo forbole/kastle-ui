@@ -1,1 +1,0 @@
-const r="newest",e=t=>Number.isFinite(t)?t:0;function n(t,s=r){return[...t].sort((a,u)=>{switch(s){case"oldest":return e(a.dateValue)-e(u.dateValue);case"smallest":return e(a.amountValue)-e(u.amountValue);case"largest":return e(u.amountValue)-e(a.amountValue);default:return e(u.dateValue)-e(a.dateValue)}})}export{r as D,n as s};
