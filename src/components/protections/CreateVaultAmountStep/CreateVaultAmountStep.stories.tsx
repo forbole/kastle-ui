@@ -29,8 +29,10 @@ const Demo: React.FC<{
       fiatValue={fiatValue}
       // The fee frames have no swap button; the app doesn't pass one either.
       onPressSwapCurrency={withFees ? undefined : () => {}}
-      // The line shows once an amount is typed.
-      estimatedFees={withFees && Number(amount) > 0 ? "~ 44.30 KAS" : undefined}
+      // "-" until an amount is typed, so the line never comes and goes.
+      estimatedFees={
+        withFees ? (Number(amount) > 0 ? "~ 44.30 KAS" : "-") : undefined
+      }
       error={error}
       infoLabel="How a Vault works?"
       // Copy + emphasis pulled from Figma (How a Vault works?, node 12824:656344)
@@ -74,7 +76,12 @@ export const Error: Story = {
   render: () => <Demo error="Oh, you don’t have enough funds" />,
 };
 
-/** Fee line above the balance once an amount is typed; clear it to hide the line. */
+/** Before an amount is typed: the fee line is there, with a dash. */
+export const EstimatedFeesNoAmount: Story = {
+  render: () => <Demo fiatValue="$0.00" balance="100 KAS" withFees />,
+};
+
+/** Amount typed: the fee line above the balance shows the estimate. */
 export const WithEstimatedFees: Story = {
   render: () => (
     <Demo initialAmount="2" fiatValue="$0.05" balance="100 KAS" withFees />
@@ -95,8 +102,9 @@ export const EstimatedFeesBalanceTooLow: Story = {
 };
 
 /**
- * Small phone: with an amount typed, the fee line replaces the info link. The
- * frame is the body height a 375x667 phone leaves under the header and title.
+ * Small phone: the fee line takes the info link's place (the intro page before
+ * this one has the same link). The frame is the body height a 375x667 phone
+ * leaves under the header and title.
  */
 export const EstimatedFeesSmallPhone: Story = {
   render: () => (

@@ -50,11 +50,6 @@ const COMPACT_BODY_HEIGHT = 580;
 /** First guess from the window, so a small phone doesn't jump after layout. */
 const COMPACT_WINDOW_HEIGHT = 700;
 
-/** Figma ".Vault fee row" height. */
-const FEE_ROW_HEIGHT = 50;
-/** Figma: space between the info link's row and the fee line. */
-const FEE_ROW_GAP = spacing.s3_5;
-
 export interface CreateVaultAmountStepProps {
   /** Amount string (controlled). */
   amount: string;
@@ -70,7 +65,10 @@ export interface CreateVaultAmountStepProps {
   onPressMax?: () => void;
   maxDisabled?: boolean;
   maximumFractionDigits?: number;
-  /** Fee line above the balance, e.g. "~ 44.30 KAS". Omit to hide the line. */
+  /**
+   * Fee line above the balance, e.g. "~ 44.30 KAS". Pass "-" while there is no
+   * fee to show, so the layout holds still. Omit to draw no line at all.
+   */
   estimatedFees?: string;
   estimatedFeesLabel?: string;
   /** Validation error — replaces the info link in the action bar (red). */
@@ -134,12 +132,7 @@ export const CreateVaultAmountStep: React.FC<CreateVaultAmountStepProps> = ({
       onLayout={(e) => setBodyHeight(e.nativeEvent.layout.height)}
     >
       {/* Amount display */}
-      <View
-        style={[
-          styles.display,
-          !estimatedFees && !compact && styles.displayFeeReserve,
-        ]}
-      >
+      <View style={styles.display}>
         <View style={styles.amountRow}>
           <View style={styles.amountWrap}>
             <Text
@@ -275,11 +268,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s5,
     overflow: "hidden",
   },
-  // Holds the fee line's place until it shows, so the amount doesn't move when
-  // the first digit is typed. A small phone swaps the info link for it instead.
-  displayFeeReserve: {
-    paddingBottom: FEE_ROW_HEIGHT + FEE_ROW_GAP,
-  },
   amountRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -352,7 +340,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s5,
   },
   infoRowAboveFee: {
-    marginBottom: FEE_ROW_GAP,
+    marginBottom: spacing.s3_5,
   },
   infoLabel: {
     ...textStyles.bodyNormalSM,
@@ -361,7 +349,7 @@ const styles = StyleSheet.create({
   // Figma ".Vault fee row" 15424:35895. Its sides match the keypad's balance
   // row below.
   feeRow: {
-    height: FEE_ROW_HEIGHT,
+    height: 50,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
