@@ -1,5 +1,11 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  useWindowDimensions,
+} from "react-native";
 import { Image } from "expo-image";
 import { ArrowUpDown, Info } from "lucide-react-native";
 import { Keypad } from "../../Keypad/Keypad";
@@ -35,6 +41,18 @@ const AMOUNT_TIERS = [
   { maxLen: 20, style: textStyles.headingLG },
 ];
 
+/**
+ * Body height below which the step uses its small-phone layout (Figma
+ * 15424:35940, 375x667). Under it the amount, info link, fee line, keypad and
+ * Continue don't all fit.
+ */
+const COMPACT_BODY_HEIGHT = 580;
+/** First guess from the window, so a small phone doesn't jump after layout. */
+const COMPACT_WINDOW_HEIGHT = 700;
+
+/** Figma ".Vault fee row" height. */
+const FEE_ROW_HEIGHT = 50;
+
 export interface CreateVaultAmountStepProps {
   /** Amount string (controlled). */
   amount: string;
@@ -50,6 +68,9 @@ export interface CreateVaultAmountStepProps {
   onPressMax?: () => void;
   maxDisabled?: boolean;
   maximumFractionDigits?: number;
+  /** Fee line above the balance, e.g. "~ 44.30 KAS". Omit to hide the line. */
+  estimatedFees?: string;
+  estimatedFeesLabel?: string;
   /** Validation error — replaces the info link in the action bar (red). */
   error?: string;
   /** Info link in the action bar (blue). */
@@ -82,6 +103,8 @@ export const CreateVaultAmountStep: React.FC<CreateVaultAmountStepProps> = ({
   onPressMax,
   maxDisabled,
   maximumFractionDigits,
+  estimatedFees,
+  estimatedFeesLabel = "Estimated fees",
   error,
   infoLabel,
   infoSheet,
@@ -94,10 +117,27 @@ export const CreateVaultAmountStep: React.FC<CreateVaultAmountStepProps> = ({
     textStyles.headingMD; // 18px floor — matches kastle-mobile minimumFontScale 0.5
   const [infoOpen, setInfoOpen] = React.useState(false);
 
+  const { height: windowHeight } = useWindowDimensions();
+  const [bodyHeight, setBodyHeight] = React.useState<number>();
+  const compact =
+    bodyHeight === undefined
+      ? windowHeight < COMPACT_WINDOW_HEIGHT
+      : bodyHeight < COMPACT_BODY_HEIGHT;
+  // A small phone has room for one line above the keypad: the fee takes it.
+  const showInfoLink = !!infoLabel && !(compact && estimatedFees);
+
   return (
-    <View style={styles.body}>
+    <View
+      style={styles.body}
+      onLayout={(e) => setBodyHeight(e.nativeEvent.layout.height)}
+    >
       {/* Amount display */}
-      <View style={styles.display}>
+      <View
+        style={[
+          styles.display,
+          !estimatedFees && !compact && styles.displayFeeReserve,
+        ]}
+      >
         <View style={styles.amountRow}>
           <View style={styles.amountWrap}>
             <Text
@@ -131,11 +171,7 @@ export const CreateVaultAmountStep: React.FC<CreateVaultAmountStepProps> = ({
             </Text>
           ) : null}
           <View style={styles.fiatChip}>
-            <Image
-              source={US_FLAG}
-              style={styles.flag}
-              contentFit="cover"
-            />
+            <Image source={US_FLAG} style={styles.flag} contentFit="cover" />
             <Text allowFontScaling={false} style={styles.fiatChipLabel}>
               {fiatSymbol}
             </Text>
@@ -156,7 +192,7 @@ export const CreateVaultAmountStep: React.FC<CreateVaultAmountStepProps> = ({
 
       {/* Info link — above the keypad. It can't share the action bar with the
           CTA, so only the validation error uses the bar's message slot. */}
-      {infoLabel ? (
+      {showInfoLink ? (
         <TouchableOpacity
           style={styles.infoRow}
           onPress={() => setInfoOpen(true)}
@@ -170,6 +206,22 @@ export const CreateVaultAmountStep: React.FC<CreateVaultAmountStepProps> = ({
         </TouchableOpacity>
       ) : null}
 
+      {/* Fee line — text only, the breakdown is on the Confirm step */}
+      {estimatedFees ? (
+        <View style={styles.feeRow}>
+          <Text allowFontScaling={false} style={styles.feeText}>
+            {estimatedFeesLabel}
+          </Text>
+          <Text
+            allowFontScaling={false}
+            style={[styles.feeText, styles.feeValue]}
+            numberOfLines={1}
+          >
+            {estimatedFees}
+          </Text>
+        </View>
+      ) : null}
+
       {/* Keypad */}
       <Keypad
         value={amount}
@@ -181,9 +233,10 @@ export const CreateVaultAmountStep: React.FC<CreateVaultAmountStepProps> = ({
       />
 
       {/* Error + Continue — 46 clears the keypad above; the error slot keeps
-          its height so Continue never jumps (Figma 12831:678052) */}
+          its height so Continue never jumps (Figma 12831:678052). Small phones
+          use the bar's default 12 instead (Figma 15424:35940). */}
       <BottomActionBar
-        paddingTop={46}
+        paddingTop={compact ? undefined : 46}
         reserveMessage
         message={error ? { text: error, variant: "error" } : undefined}
         buttons={[
@@ -219,6 +272,11 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
     paddingHorizontal: spacing.s5,
     overflow: "hidden",
+  },
+  // Holds the fee line's place until it shows, so the amount doesn't move when
+  // the first digit is typed. A small phone swaps the info link for it instead.
+  displayFeeReserve: {
+    paddingBottom: FEE_ROW_HEIGHT,
   },
   amountRow: {
     flexDirection: "row",
@@ -294,6 +352,24 @@ const styles = StyleSheet.create({
   infoLabel: {
     ...textStyles.bodyNormalSM,
     color: colors.link,
+  },
+  // Figma ".Vault fee row" 15424:35895. Its sides match the keypad's balance
+  // row below.
+  feeRow: {
+    height: FEE_ROW_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.s4,
+    paddingHorizontal: spacing.s5,
+  },
+  feeText: {
+    ...textStyles.bodyNormalSM,
+    color: colors.textPrimary,
+  },
+  feeValue: {
+    flexShrink: 1,
+    textAlign: "right",
   },
   swap: {
     width: spacing.s8,
