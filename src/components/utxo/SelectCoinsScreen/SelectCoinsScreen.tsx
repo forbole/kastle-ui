@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo } from "react";
 import {
   ImageSourcePropType,
-  FlatList,
   Platform,
+  SectionList,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -196,6 +196,9 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
     [groups, sort],
   );
 
+  // One section and no section header: the whole list is one card.
+  const sections = useMemo(() => [{ data: coins }], [coins]);
+
   // Display-only "partly selected": some coin is selected but the parent's
   // box state (isAllSelected) is not "all".
   const isAllMixed = useMemo(
@@ -274,11 +277,11 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
     <View style={styles.screen}>
       {/* Virtualized: wallets can hold thousands of coins. Same window
           settings as SendSelectTokenPage. */}
-      <FlatList<SelectCoinItem>
+      <SectionList<SelectCoinItem>
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        data={coins}
+        sections={sections}
         keyExtractor={(coin) => coin.id}
         renderItem={renderItem}
         ListHeaderComponent={listHeader}

@@ -344,28 +344,9 @@ export const EmptySelection: Story = {
   render: () => <Demo initialSelected={[]} />,
 };
 
-// Eight coins, the wallet size in the UAT finding (54.50 KAS at two decimals).
-const EIGHT_COINS: DemoCoin[] = [0.5, 0.5, 0.5, 0.5, 1.2, 3.29614, 8, 40].map(
-  (kas, i) => ({
-    id: `e${i}`,
-    kas,
-    date: "Dec 29",
-    // Keeps the listed order under "newest".
-    dateValue: Date.UTC(2026, 11, 29) - i,
-  }),
-);
-
-/** Eight UTXOs on a 375-wide phone. */
-export const PhoneWidth375: Story = {
-  render: () => <Demo demoCoins={EIGHT_COINS} initialSelected={["e0"]} />,
-  decorators: [
-    (Story) => (
-      <View style={styles.narrow}>
-        <Story />
-      </View>
-    ),
-  ],
-  globals: { viewport: { value: "iphonex", isRotated: false } },
+/** No UTXOs: only the Total row, no list card. */
+export const Empty: Story = {
+  render: () => <Demo demoCoins={[]} initialSelected={[]} />,
 };
 
 const styles = StyleSheet.create({
@@ -374,9 +355,5 @@ const styles = StyleSheet.create({
     // Bounded height, like the real screen: the list scrolls, the footer stays.
     height: 800,
     backgroundColor: background.bg0,
-  },
-  narrow: {
-    flex: 1,
-    width: 375,
   },
 });
