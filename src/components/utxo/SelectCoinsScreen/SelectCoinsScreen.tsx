@@ -285,6 +285,7 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
         keyExtractor={(coin) => coin.id}
         renderItem={renderItem}
         ListHeaderComponent={listHeader}
+        stickySectionHeadersEnabled={false}
         initialNumToRender={12}
         maxToRenderPerBatch={12}
         windowSize={5}

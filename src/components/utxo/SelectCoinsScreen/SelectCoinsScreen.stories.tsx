@@ -344,6 +344,13 @@ export const EmptySelection: Story = {
   render: () => <Demo initialSelected={[]} />,
 };
 
+/** One UTXO: the first row is also the last, so the card has all four corners. */
+export const OneCoin: Story = {
+  render: () => (
+    <Demo demoCoins={DEMO_COINS.slice(0, 1)} initialSelected={[]} />
+  ),
+};
+
 /** No UTXOs: only the Total row, no list card. */
 export const Empty: Story = {
   render: () => <Demo demoCoins={[]} initialSelected={[]} />,
