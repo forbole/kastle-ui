@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo } from "react";
 import {
   ImageSourcePropType,
+  FlatList,
   Platform,
-  SectionList,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,8 +14,6 @@ import {
   borderRadius,
   borderWidth,
   error,
-  fontFamilies,
-  fontWeight,
   spacing,
   textStyles,
   typography,
@@ -46,18 +44,20 @@ export interface SelectCoinItem {
   isDisabled?: boolean;
 }
 
+/**
+ * The coins are shown as one list, so only `coins` is read. The other fields
+ * are kept so existing callers still compile.
+ */
 export interface SelectCoinsGroup {
-  id: string;
-  /** Shortened address + count, e.g. "kaspa:qr34s…45f · 51 UTXOs" (keep the kaspa: prefix). */
-  label: string;
-  /** e.g. "321,154.20 KAS" */
-  totalLabel: string;
-  /**
-   * Group box: true when every available (not disabled) coin of the group is
-   * selected. When false but some coin is selected, it shows as partly selected.
-   */
-  isSelected: boolean;
-  /** Nothing selectable in this group (e.g. 0.00 KAS). */
+  /** @deprecated Not used: there is no address row. */
+  id?: string;
+  /** @deprecated Not shown: there is no address row. */
+  label?: string;
+  /** @deprecated Not shown: there is no address row. */
+  totalLabel?: string;
+  /** @deprecated Not shown: there is no group checkbox. */
+  isSelected?: boolean;
+  /** @deprecated Not used: there is no group checkbox. */
   isDisabled?: boolean;
   coins: SelectCoinItem[];
 }
@@ -76,6 +76,7 @@ export interface SelectCoinsScreenProps {
    * selected. When false but some coin is selected, it shows as partly selected.
    */
   isAllSelected: boolean;
+  /** The coins of all groups are merged into one list and sorted together. */
   groups: SelectCoinsGroup[];
   /** Number of selected coins. Review is disabled below 2. */
   selectedCount: number;
@@ -104,7 +105,7 @@ export interface SelectCoinsScreenProps {
   /** Hint shown in place of the total while fewer than 2 are selected. Default "Select at least 2 UTXOs". */
   minSelectionHint?: string;
   /**
-   * Display order inside each address group: "newest" (default), "oldest",
+   * Display order of the whole list: "newest" (default), "oldest",
    * "smallest" or "largest". Same ids as UtxoSortSheet; pass the id it has
    * ticked. Any range selection the parent builds must follow this order.
    */
@@ -112,31 +113,35 @@ export interface SelectCoinsScreenProps {
   onOpenSelectByAmount?: () => void;
   onOpenSort?: () => void;
   onToggleAll?: () => void;
+  /** @deprecated Never called: there is no group checkbox. */
   onToggleGroup?: (groupId: string) => void;
   onToggleCoin?: (coinId: string) => void;
   onReview?: () => void;
 }
 
-type CoinSection = {
-  group: SelectCoinsGroup;
-  data: SelectCoinItem[];
-};
-
 interface CoinRowProps {
   coin: SelectCoinItem;
   tokenImage: ImageSourcePropType;
+  isFirst: boolean;
   isLast: boolean;
   onToggleCoin?: (coinId: string) => void;
 }
 
 // Rows skip re-rendering only if the parent keeps unchanged coin objects (same
 // reference) and passes a referentially stable onToggleCoin.
-// One coin inside its group card. The card is drawn row by row (left / right
-// borders on every row, the bottom border and corners on the last one) so the
-// list can be virtualized and still look like one rounded card per group.
+// One coin inside the list card. The card is drawn row by row (left / right
+// borders on every row, the top border and corners on the first one, the bottom
+// ones on the last) so the list can be virtualized and still look like one
+// rounded card.
 const CoinRow = React.memo<CoinRowProps>(
-  ({ coin, tokenImage, isLast, onToggleCoin }) => (
-    <View style={[styles.cardRow, isLast && styles.cardRowLast]}>
+  ({ coin, tokenImage, isFirst, isLast, onToggleCoin }) => (
+    <View
+      style={[
+        styles.cardRow,
+        isFirst && styles.cardRowFirst,
+        isLast && styles.cardRowLast,
+      ]}
+    >
       <UtxoCoinRow
         variant="selectable"
         tokenImage={tokenImage}
@@ -147,66 +152,6 @@ const CoinRow = React.memo<CoinRowProps>(
         isDisabled={coin.isDisabled}
         onToggle={() => onToggleCoin?.(coin.id)}
       />
-    </View>
-  ),
-);
-
-interface GroupHeaderProps {
-  group: SelectCoinsGroup;
-  isEmpty: boolean;
-  isMixed: boolean;
-  onToggleGroup?: (groupId: string) => void;
-}
-
-const GroupHeader = React.memo<GroupHeaderProps>(
-  ({ group, isEmpty, isMixed, onToggleGroup }) => (
-    <View
-      style={[
-        styles.groupHeaderWrap,
-        // Gap above every card (the list used to be a flex column with a gap).
-        styles.cardGap,
-        isEmpty && styles.groupHeaderWrapEmpty,
-      ]}
-    >
-      <View style={[styles.cardHeader, styles.cardHeaderDivider]}>
-        <Text
-          allowFontScaling={false}
-          numberOfLines={1}
-          style={[
-            textStyles.bodyNormalSM,
-            styles.headerLabel,
-            styles.groupLabel,
-          ]}
-        >
-          {group.label}
-        </Text>
-        <View style={styles.groupTotalRow}>
-          <Text
-            allowFontScaling={false}
-            style={[styles.groupTotal, styles.headerLabel]}
-          >
-            {group.totalLabel}
-          </Text>
-          <TouchableOpacity
-            onPress={() => onToggleGroup?.(group.id)}
-            disabled={group.isDisabled}
-            activeOpacity={0.7}
-            hitSlop={CHECKBOX_HIT_SLOP}
-            accessibilityRole="checkbox"
-            accessibilityLabel={`Select ${group.label}`}
-            accessibilityState={{
-              checked: isMixed ? "mixed" : group.isSelected,
-              disabled: group.isDisabled,
-            }}
-          >
-            <UtxoCheckbox
-              isChecked={group.isSelected}
-              isIndeterminate={isMixed}
-              isDisabled={group.isDisabled}
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
     </View>
   ),
 );
@@ -228,7 +173,6 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   onOpenSelectByAmount,
   onOpenSort,
   onToggleAll,
-  onToggleGroup,
   onToggleCoin,
   onReview,
 }) => {
@@ -243,58 +187,33 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
 
   // Sort only when groups or sort change (not on every render). `groups`
   // usually changes on each toggle, so the sort runs again then.
-  const sections = useMemo<CoinSection[]>(
+  const coins = useMemo(
     () =>
-      groups.map((group) => ({
-        group,
-        data: sortUtxos(group.coins, sort),
-      })),
+      sortUtxos(
+        groups.flatMap((group) => group.coins),
+        sort,
+      ),
     [groups, sort],
   );
 
   // Display-only "partly selected": some coin is selected but the parent's
-  // box state (isSelected / isAllSelected) is not "all".
-  const { mixedGroupIds, isAllMixed } = useMemo(() => {
-    const ids = new Set<string>();
-    let anySelected = false;
-    for (const group of groups) {
-      const hasSelected = group.coins.some((coin) => coin.isSelected);
-      if (hasSelected) anySelected = true;
-      if (hasSelected && !group.isSelected) ids.add(group.id);
-    }
-    return { mixedGroupIds: ids, isAllMixed: anySelected && !isAllSelected };
-  }, [groups, isAllSelected]);
+  // box state (isAllSelected) is not "all".
+  const isAllMixed = useMemo(
+    () => !isAllSelected && coins.some((coin) => coin.isSelected),
+    [coins, isAllSelected],
+  );
 
   const renderItem = useCallback(
-    ({
-      item,
-      index,
-      section,
-    }: {
-      item: SelectCoinItem;
-      index: number;
-      section: CoinSection;
-    }) => (
+    ({ item, index }: { item: SelectCoinItem; index: number }) => (
       <CoinRow
         coin={item}
         tokenImage={tokenImage}
-        isLast={index === section.data.length - 1}
+        isFirst={index === 0}
+        isLast={index === coins.length - 1}
         onToggleCoin={onToggleCoin}
       />
     ),
-    [tokenImage, onToggleCoin],
-  );
-
-  const renderSectionHeader = useCallback(
-    ({ section }: { section: CoinSection }) => (
-      <GroupHeader
-        group={section.group}
-        isEmpty={section.data.length === 0}
-        isMixed={mixedGroupIds.has(section.group.id)}
-        onToggleGroup={onToggleGroup}
-      />
-    ),
-    [mixedGroupIds, onToggleGroup],
+    [tokenImage, coins.length, onToggleCoin],
   );
 
   const listHeader = (
@@ -354,17 +273,15 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   return (
     <View style={styles.screen}>
       {/* Virtualized: wallets can hold thousands of coins. Same window
-          settings as SendSelectTokenPage. Section headers do not stick. */}
-      <SectionList<SelectCoinItem, CoinSection>
+          settings as SendSelectTokenPage. */}
+      <FlatList<SelectCoinItem>
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        sections={sections}
+        data={coins}
         keyExtractor={(coin) => coin.id}
         renderItem={renderItem}
-        renderSectionHeader={renderSectionHeader}
         ListHeaderComponent={listHeader}
-        stickySectionHeadersEnabled={false}
         initialNumToRender={12}
         maxToRenderPerBatch={12}
         windowSize={5}
@@ -406,9 +323,6 @@ export const SelectCoinsScreen: React.FC<SelectCoinsScreenProps> = ({
   );
 };
 
-// Expands the 20px checkbox to a 44pt touch target (spacing.s11).
-const CHECKBOX_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
-
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -444,32 +358,21 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius["2xl"],
     overflow: "hidden",
   },
-  // Group header = top part of the group card.
-  groupHeaderWrap: {
-    backgroundColor: white["5%"],
-    borderTopWidth: borderWidth.bw1,
-    borderLeftWidth: borderWidth.bw1,
-    borderRightWidth: borderWidth.bw1,
-    borderColor: border.b200,
-    borderTopLeftRadius: borderRadius["2xl"],
-    borderTopRightRadius: borderRadius["2xl"],
-    overflow: "hidden",
-  },
-  // A group with no coins: the header is the whole card.
-  groupHeaderWrapEmpty: {
-    borderBottomWidth: borderWidth.bw1,
-    borderBottomLeftRadius: borderRadius["2xl"],
-    borderBottomRightRadius: borderRadius["2xl"],
-  },
-  cardGap: {
-    marginTop: spacing.s2,
-  },
-  // Middle part of the group card, one per coin.
+  // Part of the list card, one per coin.
   cardRow: {
     backgroundColor: white["5%"],
     borderLeftWidth: borderWidth.bw1,
     borderRightWidth: borderWidth.bw1,
     borderColor: border.b200,
+  },
+  // Carries the gap between the "Select all" card and the list card, so an
+  // empty list leaves nothing behind.
+  cardRowFirst: {
+    marginTop: spacing.s2,
+    borderTopWidth: borderWidth.bw1,
+    borderTopLeftRadius: borderRadius["2xl"],
+    borderTopRightRadius: borderRadius["2xl"],
+    overflow: "hidden",
   },
   cardRowLast: {
     borderBottomWidth: borderWidth.bw1,
@@ -486,25 +389,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s3,
     paddingVertical: spacing.s2_5,
   },
-  cardHeaderDivider: {
-    borderBottomWidth: borderWidth.bw1,
-    borderBottomColor: border.b200,
-  },
   headerLabel: {
     color: typography.t600,
-  },
-  groupLabel: {
-    flex: 1,
-  },
-  groupTotalRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.s3,
-  },
-  groupTotal: {
-    ...textStyles.bodyNormalSM,
-    fontFamily: fontFamilies["500"],
-    fontWeight: fontWeight.medium,
   },
   footer: {
     backgroundColor: background.bg0,

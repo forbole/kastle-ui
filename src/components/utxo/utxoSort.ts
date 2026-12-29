@@ -14,7 +14,7 @@ export interface UtxoSortable {
 const safe = (n: number) => (Number.isFinite(n) ? n : 0);
 
 /**
- * Display order for one list (or one address group). Returns a new array;
+ * Display order for one list. Returns a new array;
  * the input is not changed. An unknown id at runtime falls back to newest.
  * Ties keep their input order. Pure display logic: the data layer can still
  * replace it.
