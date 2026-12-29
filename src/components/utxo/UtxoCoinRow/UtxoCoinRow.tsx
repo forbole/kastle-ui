@@ -76,7 +76,7 @@ const STATUS_CONFIG: Record<
 export interface UtxoCheckboxProps {
   isChecked: boolean;
   /**
-   * Partly selected (a group where some, not all, coins are ticked). Draws a
+   * Partly selected (some, not all, coins are ticked). Draws a
    * minus in the filled box. Wins over `isChecked` for display; the parent
    * decides which of the two to pass.
    */

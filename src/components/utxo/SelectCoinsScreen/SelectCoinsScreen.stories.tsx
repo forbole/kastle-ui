@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
 import { View, StyleSheet } from "react-native";
-import { SelectCoinsScreen, SelectCoinsGroup } from "./SelectCoinsScreen";
+import { SelectCoinsScreen, SelectCoinItem } from "./SelectCoinsScreen";
 import { background } from "../../../config/theme";
 import type { UtxoCoinStatus } from "../UtxoCoinRow";
 import { UtxoSortSheet } from "../UtxoSortSheet";
@@ -20,85 +20,66 @@ interface DemoCoin {
   status?: UtxoCoinStatus;
 }
 
-interface DemoGroup {
-  id: string;
-  /** Shortened address, kaspa: prefix kept. */
-  address: string;
-  coins: DemoCoin[];
-}
-
 // Every count and total shown on screen is derived from these rows.
-const DEMO_GROUPS: DemoGroup[] = [
+const DEMO_COINS: DemoCoin[] = [
+  { id: "c1", kas: 1.32, date: "Dec 2", dateValue: Date.UTC(2026, 11, 2) },
   {
-    id: "g1",
-    address: "kaspa:qr34s…45f",
-    coins: [
-      { id: "c1", kas: 1.32, date: "Dec 2", dateValue: Date.UTC(2026, 11, 2) },
-      {
-        id: "c2",
-        kas: 1250,
-        date: "Dec 1",
-        dateValue: Date.UTC(2026, 11, 1),
-        status: "maturing",
-      },
-      {
-        id: "c3",
-        kas: 0.82,
-        date: "Nov 30",
-        dateValue: Date.UTC(2026, 10, 30),
-      },
-      {
-        id: "c4",
-        kas: 12480.25,
-        date: "Nov 30",
-        dateValue: Date.UTC(2026, 10, 30),
-      },
-      {
-        id: "c5",
-        kas: 0.76,
-        date: "Nov 29",
-        dateValue: Date.UTC(2026, 10, 29),
-      },
-      {
-        id: "c6",
-        kas: 308642.75,
-        date: "Nov 28",
-        dateValue: Date.UTC(2026, 10, 28),
-      },
-    ],
+    id: "c2",
+    kas: 1250,
+    date: "Dec 1",
+    dateValue: Date.UTC(2026, 11, 1),
+    status: "maturing",
   },
   {
-    id: "g2",
-    address: "kaspa:qp92m…8kd",
-    coins: [
-      {
-        id: "c7",
-        kas: 48.2,
-        date: "Nov 27",
-        dateValue: Date.UTC(2026, 10, 27),
-      },
-      {
-        id: "c8",
-        kas: 0.55,
-        date: "Nov 26",
-        dateValue: Date.UTC(2026, 10, 26),
-      },
-      // Extra rows so the list is taller than the screen and scrolls under the footer.
-      { id: "c9", kas: 3.1, date: "Nov 25", dateValue: Date.UTC(2026, 10, 25) },
-      {
-        id: "c10",
-        kas: 9.9,
-        date: "Nov 24",
-        dateValue: Date.UTC(2026, 10, 24),
-      },
-      { id: "c11", kas: 27, date: "Nov 23", dateValue: Date.UTC(2026, 10, 23) },
-      {
-        id: "c12",
-        kas: 0.4,
-        date: "Nov 22",
-        dateValue: Date.UTC(2026, 10, 22),
-      },
-    ],
+    id: "c3",
+    kas: 0.82,
+    date: "Nov 30",
+    dateValue: Date.UTC(2026, 10, 30),
+  },
+  {
+    id: "c4",
+    kas: 12480.25,
+    date: "Nov 30",
+    dateValue: Date.UTC(2026, 10, 30),
+  },
+  {
+    id: "c5",
+    kas: 0.76,
+    date: "Nov 29",
+    dateValue: Date.UTC(2026, 10, 29),
+  },
+  {
+    id: "c6",
+    kas: 308642.75,
+    date: "Nov 28",
+    dateValue: Date.UTC(2026, 10, 28),
+  },
+  {
+    id: "c7",
+    kas: 48.2,
+    date: "Nov 27",
+    dateValue: Date.UTC(2026, 10, 27),
+  },
+  {
+    id: "c8",
+    kas: 0.55,
+    date: "Nov 26",
+    dateValue: Date.UTC(2026, 10, 26),
+  },
+  // Extra rows so the list is taller than the screen and scrolls under the footer.
+  { id: "c9", kas: 3.1, date: "Nov 25", dateValue: Date.UTC(2026, 10, 25) },
+  {
+    id: "c10",
+    kas: 9.9,
+    date: "Nov 24",
+    dateValue: Date.UTC(2026, 10, 24),
+  },
+  { id: "c11", kas: 27, date: "Nov 23", dateValue: Date.UTC(2026, 10, 23) },
+  {
+    id: "c12",
+    kas: 0.4,
+    date: "Nov 22",
+    dateValue: Date.UTC(2026, 10, 22),
   },
 ];
 
@@ -122,14 +103,14 @@ const isAvailable = (c: DemoCoin) =>
  */
 const Demo: React.FC<{
   initialSelected: string[];
-  demoGroups?: DemoGroup[];
+  demoCoins?: DemoCoin[];
   isReviewDisabled?: boolean;
   reviewDisabledHint?: string;
   isReviewHintError?: boolean;
   isSelectAllDisabled?: boolean;
 }> = ({
   initialSelected,
-  demoGroups = DEMO_GROUPS,
+  demoCoins: allCoins = DEMO_COINS,
   isReviewDisabled,
   reviewDisabledHint,
   isReviewHintError,
@@ -142,7 +123,6 @@ const Demo: React.FC<{
   const [amountText, setAmountText] = useState("");
   const [isReviewOpen, setIsReviewOpen] = useState(false);
 
-  const allCoins = demoGroups.flatMap((g) => g.coins);
   const available = allCoins.filter(isAvailable);
 
   const setMany = (ids: string[], on: boolean) =>
@@ -155,28 +135,16 @@ const Demo: React.FC<{
   const allSelected =
     available.length > 0 && available.every((c) => selected.includes(c.id));
 
-  const groups: SelectCoinsGroup[] = demoGroups.map((g) => {
-    const groupAvailable = g.coins.filter(isAvailable);
-    return {
-      id: g.id,
-      label: `${g.address} · ${g.coins.length} UTXOs`,
-      totalLabel: `${fmt(sumKas(groupAvailable))} KAS`,
-      isSelected:
-        groupAvailable.length > 0 &&
-        groupAvailable.every((c) => selected.includes(c.id)),
-      isDisabled: groupAvailable.length === 0,
-      coins: g.coins.map((c) => ({
-        id: c.id,
-        amount: `${fmt(c.kas)} KAS`,
-        amountValue: c.kas,
-        date: c.date,
-        dateValue: c.dateValue,
-        status: c.status,
-        isSelected: selected.includes(c.id),
-        isDisabled: !isAvailable(c),
-      })),
-    };
-  });
+  const coins: SelectCoinItem[] = allCoins.map((c) => ({
+    id: c.id,
+    amount: `${fmt(c.kas)} KAS`,
+    amountValue: c.kas,
+    date: c.date,
+    dateValue: c.dateValue,
+    status: c.status,
+    isSelected: selected.includes(c.id),
+    isDisabled: !isAvailable(c),
+  }));
 
   const selectedCoins = allCoins.filter((c) => selected.includes(c.id));
   const count = selectedCoins.length;
@@ -202,7 +170,7 @@ const Demo: React.FC<{
         onOpenSort={() => setIsSortOpen(true)}
         selectAllLabel={`Total: ${available.length} UTXOs · ${fmt(sumKas(available))} KAS`}
         isAllSelected={allSelected}
-        groups={groups}
+        groups={[{ coins }]}
         selectedCount={count}
         selectedLabel={`${count} UTXO${count === 1 ? "" : "s"} selected`}
         selectedTotalLabel={`${fmt(total)} KAS · ≈ $${fmt(total * DEMO_FIAT_PER_KAS)}`}
@@ -212,12 +180,6 @@ const Demo: React.FC<{
             !allSelected,
           )
         }
-        onToggleGroup={(id) => {
-          const ids = (demoGroups.find((g) => g.id === id)?.coins ?? [])
-            .filter(isAvailable)
-            .map((c) => c.id);
-          setMany(ids, !ids.every((i) => selected.includes(i)));
-        }}
         onToggleCoin={(id) => setMany([id], !selected.includes(id))}
       />
       <UtxoSortSheet
@@ -288,9 +250,9 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Three coins selected: summary shows count + total, Review enabled. Fully
- * interactive: Select small UTXOs, Sort and Review open their sheets. The first
- * group is partly selected (3 of 6 coins), so its box and the Select all box
- * show the minus state; tick every available coin and they turn to a check.
+ * interactive: Select small UTXOs, Sort and Review open their sheets. Only some
+ * coins are selected, so the Select all box shows the minus state; tick every
+ * available coin and it turns to a check.
  */
 export const Default: Story = {
   render: () => <Demo initialSelected={["c1", "c3", "c4"]} />,
@@ -301,40 +263,34 @@ export const FewerThanTwo: Story = {
   render: () => <Demo initialSelected={["c1"]} />,
 };
 
-// Group 2 holds only In use dust (0.00 KAS), so nothing in it is selectable.
-const ALL_AVAILABLE_GROUPS: DemoGroup[] = [
-  DEMO_GROUPS[0],
+// Six coins plus two In use dust coins (0.00 KAS), which are not selectable.
+const ALL_AVAILABLE_COINS: DemoCoin[] = [
+  ...DEMO_COINS.slice(0, 6),
   {
-    id: "g2",
-    address: "kaspa:qp92m…8kd",
-    coins: [
-      {
-        id: "c7",
-        kas: 0.002,
-        date: "Nov 27",
-        dateValue: Date.UTC(2026, 10, 27),
-        status: "in-use",
-      },
-      {
-        id: "c8",
-        kas: 0.001,
-        date: "Nov 26",
-        dateValue: Date.UTC(2026, 10, 26),
-        status: "in-use",
-      },
-    ],
+    id: "c7",
+    kas: 0.002,
+    date: "Nov 27",
+    dateValue: Date.UTC(2026, 10, 27),
+    status: "in-use",
+  },
+  {
+    id: "c8",
+    kas: 0.001,
+    date: "Nov 26",
+    dateValue: Date.UTC(2026, 10, 26),
+    status: "in-use",
   },
 ];
 
 /**
- * Every available coin is selected: Select all and the first group show checked,
- * the Maturing coin stays unchecked and disabled, and the second group (only
- * In use dust, 0.00 KAS) is disabled. Counts and totals follow the selection.
+ * Every available coin is selected: Select all shows checked, the Maturing coin
+ * and the In use dust (0.00 KAS) stay unchecked and disabled. Counts and totals
+ * follow the selection.
  */
 export const AllAvailableSelected: Story = {
   render: () => (
     <Demo
-      demoGroups={ALL_AVAILABLE_GROUPS}
+      demoCoins={ALL_AVAILABLE_COINS}
       initialSelected={["c1", "c3", "c4", "c5", "c6"]}
     />
   ),
@@ -365,35 +321,39 @@ export const EstimatingFee: Story = {
 };
 
 /**
- * About 1,000 generated coins in 8 address groups: the list is virtualized, so
- * only the rows near the screen are mounted. Scroll, tick and sort to check it
- * stays responsive.
+ * About 1,000 generated coins: the list is virtualized, so only the rows near
+ * the screen are mounted. Scroll, tick and sort to check it stays responsive.
  */
-const MANY_GROUPS: DemoGroup[] = Array.from({ length: 8 }, (_, g) => ({
-  id: `m${g}`,
-  address: `kaspa:q${g}manyx…${g}ab`,
-  coins: Array.from({ length: 125 }, (_, i) => {
-    const n = g * 125 + i;
-    return {
-      id: `mc${n}`,
-      // Deterministic pseudo-random amounts, no Math.random (stable stories).
-      kas: ((n * 7919) % 100000) / 100 + 0.01,
-      date: `Nov ${(n % 28) + 1}`,
-      dateValue: Date.UTC(2026, 10, (n % 28) + 1) + n,
-      status: n % 40 === 0 ? ("maturing" as const) : undefined,
-    };
-  }),
+const MANY_COINS: DemoCoin[] = Array.from({ length: 1000 }, (_, n) => ({
+  id: `mc${n}`,
+  // Deterministic pseudo-random amounts, no Math.random (stable stories).
+  kas: ((n * 7919) % 100000) / 100 + 0.01,
+  date: `Nov ${(n % 28) + 1}`,
+  dateValue: Date.UTC(2026, 10, (n % 28) + 1) + n,
+  status: n % 40 === 0 ? ("maturing" as const) : undefined,
 }));
 
 export const ManyCoins: Story = {
   render: () => (
-    <Demo demoGroups={MANY_GROUPS} initialSelected={["mc1", "mc2", "mc3"]} />
+    <Demo demoCoins={MANY_COINS} initialSelected={["mc1", "mc2", "mc3"]} />
   ),
 };
 
 /** Nothing selected yet. */
 export const EmptySelection: Story = {
   render: () => <Demo initialSelected={[]} />,
+};
+
+/** One UTXO: the first row is also the last, so the card has all four corners. */
+export const OneCoin: Story = {
+  render: () => (
+    <Demo demoCoins={DEMO_COINS.slice(0, 1)} initialSelected={[]} />
+  ),
+};
+
+/** No UTXOs: only the Total row, no list card. */
+export const Empty: Story = {
+  render: () => <Demo demoCoins={[]} initialSelected={[]} />,
 };
 
 const styles = StyleSheet.create({
